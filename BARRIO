@@ -1,0 +1,3174 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Barrio — Punta Carretas · Pocitos · Carrasco</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<script src="https://sdk.mercadopago.com/js/v2"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyA5nmoPndo12C37dEd41UThpYU3tKWC9U0",
+    authDomain: "barrio-app-39cee.firebaseapp.com",
+    projectId: "barrio-app-39cee",
+    storageBucket: "barrio-app-39cee.firebasestorage.app",
+    messagingSenderId: "182668905555",
+    appId: "1:182668905555:web:d5bc036fc691b1d9778aa6"
+  };
+  firebase.initializeApp(firebaseConfig);
+  const fsdb = firebase.firestore();
+  const fsauth = firebase.auth();
+</script>
+<style>
+:root {
+  --bg: #F5F2EC;
+  --surface: #FFFFFF;
+  --surface2: #F0EDE6;
+  --border: #E0DDD6;
+  --text: #1A1814;
+  --text2: #6B6860;
+  --text3: #A8A5A0;
+  --accent: #2D5016;
+  --accent-light: #EBF2E3;
+  --accent2: #C4531A;
+  --accent2-light: #FDF0E8;
+  --purple: #4A3B8C;
+  --purple-light: #EDEAF8;
+  --gold: #B8860B;
+  --gold-light: #FDF8E8;
+  --danger: #C0392B;
+  --danger-light: #FDEDEC;
+  --blue: #1A6B9A;
+  --blue-light: #E8F4FD;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --shadow: 0 2px 12px rgba(0,0,0,0.06);
+  /* Barrio colors */
+  --pc-color: #C4531A; /* Punta Carretas */
+  --po-color: #2D5016; /* Pocitos */
+  --ca-color: #4A3B8C; /* Carrasco */
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; font-size: 15px; line-height: 1.5; }
+h1,h2,h3,h4 { font-family: 'Syne', sans-serif; }
+#app { min-height: 100vh; }
+.page { display: none; min-height: 100vh; }
+.page.active { display: block; }
+
+/* ── Auth ── */
+.auth-wrap { min-height: 100vh; display: grid; grid-template-columns: 1fr 1fr; }
+@media(max-width:700px){ .auth-wrap { grid-template-columns: 1fr; } .auth-left { display: none; } }
+.auth-left { background: var(--accent); padding: 3rem; display: flex; flex-direction: column; justify-content: space-between; position: relative; overflow: hidden; }
+.auth-left::before { content: ''; position: absolute; top: -80px; right: -80px; width: 300px; height: 300px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.12); }
+.auth-left::after { content: ''; position: absolute; bottom: -60px; left: -60px; width: 220px; height: 220px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.08); }
+.auth-logo { font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 800; color: #fff; letter-spacing: -1px; }
+.auth-logo span { color: #A8D878; }
+.auth-tagline { color: rgba(255,255,255,0.85); font-size: 1.1rem; line-height: 1.7; }
+.auth-right { background: var(--surface); padding: 2.5rem 2rem; display: flex; flex-direction: column; justify-content: center; max-width: 520px; width: 100%; margin: 0 auto; }
+.auth-title { font-family: 'Syne', sans-serif; font-size: 1.6rem; font-weight: 700; margin-bottom: 0.4rem; }
+.auth-sub { color: var(--text2); font-size: 0.9rem; margin-bottom: 1.8rem; }
+
+/* ── Fields ── */
+.field { margin-bottom: 1rem; }
+.field label { display: block; font-size: 0.8rem; font-weight: 500; color: var(--text2); margin-bottom: 0.4rem; text-transform: uppercase; letter-spacing: 0.05em; }
+.field input, .field select, .field textarea { width: 100%; border: 1.5px solid var(--border); border-radius: var(--radius-sm); padding: 0.65rem 0.9rem; font-family: inherit; font-size: 0.95rem; background: var(--bg); color: var(--text); transition: border-color 0.15s; outline: none; }
+.field input:focus, .field select:focus, .field textarea:focus { border-color: var(--accent); }
+.field textarea { resize: vertical; min-height: 72px; }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+@media(max-width:600px){ .field-row { grid-template-columns: 1fr; } }
+
+/* ── Buttons ── */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.75rem 1.5rem; border-radius: var(--radius-sm); font-family: 'Syne', sans-serif; font-size: 0.9rem; font-weight: 600; cursor: pointer; border: none; transition: all 0.15s; }
+.btn-primary { background: var(--accent); color: #fff; width: 100%; }
+.btn-primary:hover { background: #3a6b1f; }
+.btn-secondary { background: var(--surface2); color: var(--text); width: 100%; border: 1.5px solid var(--border); }
+.btn-secondary:hover { background: var(--border); }
+.btn-danger { background: var(--danger-light); color: var(--danger); }
+.btn-danger:hover { background: #f5c6c2; }
+.btn-sm { padding: 0.4rem 0.9rem; font-size: 0.8rem; }
+.btn-xs { padding: 0.25rem 0.6rem; font-size: 0.72rem; }
+.btn-blue { background: var(--blue-light); color: var(--blue); }
+.link-btn { background: none; border: none; color: var(--accent); cursor: pointer; font-size: 0.9rem; text-decoration: underline; font-family: inherit; }
+.divider { text-align: center; color: var(--text3); font-size: 0.82rem; margin: 1rem 0; }
+
+/* ── Notes / alerts ── */
+.note { background: var(--gold-light); border: 1px solid #E8D68A; border-radius: var(--radius-sm); padding: 0.6rem 0.9rem; font-size: 0.82rem; color: var(--gold); margin-bottom: 1rem; }
+.error-banner { background: var(--danger-light); border: 1px solid #f5c6c2; border-radius: var(--radius-sm); padding: 0.75rem 1rem; color: var(--danger); font-size: 0.88rem; margin-bottom: 1rem; display: none; }
+
+/* ── Shell ── */
+.shell { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; }
+@media(max-width:900px){ .shell { grid-template-columns: 1fr; } .sidebar { display: none; } }
+.sidebar { background: var(--surface); border-right: 1px solid var(--border); padding: 1.5rem 1rem; position: sticky; top: 0; height: 100vh; overflow-y: auto; display: flex; flex-direction: column; gap: 0.25rem; }
+.sidebar-logo { font-family: 'Syne', sans-serif; font-size: 1.4rem; font-weight: 800; color: var(--accent); letter-spacing: -0.5px; padding: 0.5rem 0.75rem 1.25rem; }
+.sidebar-logo span { color: var(--accent2); }
+.nav-item { display: flex; align-items: center; gap: 0.65rem; padding: 0.6rem 0.75rem; border-radius: var(--radius-sm); cursor: pointer; font-size: 0.9rem; color: var(--text2); transition: all 0.12s; border: none; background: none; width: 100%; text-align: left; }
+.nav-item:hover { background: var(--bg); color: var(--text); }
+.nav-item.active { background: var(--accent-light); color: var(--accent); font-weight: 500; }
+.nav-item .ni { font-size: 1.1rem; width: 20px; text-align: center; }
+.nav-spacer { flex: 1; }
+.nav-section { font-size: 0.7rem; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 0.08em; padding: 0.75rem 0.75rem 0.3rem; }
+.main { background: var(--bg); overflow-y: auto; }
+.topbar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 1rem 1.5rem; display: flex; align-items: center; gap: 1rem; position: sticky; top: 0; z-index: 10; }
+.topbar-title { font-family: 'Syne', sans-serif; font-size: 1.1rem; font-weight: 700; flex: 1; }
+.content { padding: 1.5rem; }
+@media(max-width:900px){ .content { padding-bottom: 5rem; } }
+
+/* ── Avatar ── */
+.avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center; font-family: 'Syne', sans-serif; font-size: 0.8rem; font-weight: 700; cursor: pointer; flex-shrink: 0; }
+
+/* ── Badges ── */
+.badge { display: inline-flex; align-items: center; justify-content: center; padding: 0.15rem 0.55rem; border-radius: 20px; font-size: 0.72rem; font-weight: 600; }
+.badge-green { background: var(--accent-light); color: var(--accent); }
+.badge-orange { background: var(--accent2-light); color: var(--accent2); }
+.badge-purple { background: var(--purple-light); color: var(--purple); }
+.badge-red { background: var(--danger-light); color: var(--danger); }
+.badge-gold { background: var(--gold-light); color: var(--gold); }
+.badge-gray { background: var(--surface2); color: var(--text2); }
+.badge-blue { background: var(--blue-light); color: var(--blue); }
+
+/* ── Cards ── */
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; box-shadow: var(--shadow); }
+.card-grid { display: grid; gap: 1rem; }
+.card-grid-2 { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+.card-grid-3 { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+.stat-card { text-align: center; padding: 1.25rem; }
+.stat-num { font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 800; color: var(--text); }
+.stat-label { font-size: 0.8rem; color: var(--text2); margin-top: 0.2rem; }
+
+/* ── Business cards ── */
+.biz-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; cursor: pointer; transition: all 0.15s; box-shadow: var(--shadow); }
+.biz-card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.1); }
+.biz-thumb { height: 100px; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; font-family: 'Syne', sans-serif; font-weight: 800; color: rgba(255,255,255,0.9); }
+.biz-info { padding: 1rem; }
+.biz-name { font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700; }
+.biz-cat { font-size: 0.8rem; color: var(--text2); margin-top: 0.15rem; }
+.biz-meta { display: flex; align-items: center; gap: 0.75rem; margin-top: 0.65rem; font-size: 0.8rem; color: var(--text2); flex-wrap: wrap; }
+.stars-display { color: #E8A020; font-size: 0.85rem; }
+
+/* ── Barrio pills ── */
+.barrio-pill { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.2rem 0.6rem; border-radius: 20px; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+.barrio-pc { background: rgba(196,83,26,0.12); color: var(--pc-color); border: 1px solid rgba(196,83,26,0.25); }
+.barrio-po { background: rgba(45,80,22,0.12); color: var(--po-color); border: 1px solid rgba(45,80,22,0.25); }
+.barrio-ca { background: rgba(74,59,140,0.12); color: var(--ca-color); border: 1px solid rgba(74,59,140,0.25); }
+
+/* ── Search ── */
+.search-bar { display: flex; align-items: center; gap: 0.5rem; background: var(--surface); border: 1.5px solid var(--border); border-radius: 999px; padding: 0.5rem 1rem; margin-bottom: 1.25rem; }
+.search-bar input { flex: 1; border: none; background: none; font-family: inherit; font-size: 0.9rem; outline: none; color: var(--text); }
+.cat-pills { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
+.cat-pill { padding: 0.35rem 0.9rem; border-radius: 999px; font-size: 0.8rem; border: 1.5px solid var(--border); background: var(--surface); cursor: pointer; transition: all 0.12s; color: var(--text2); font-weight: 500; }
+.cat-pill.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.barrio-filter { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.barrio-filter-btn { padding: 0.3rem 0.85rem; border-radius: 999px; font-size: 0.78rem; font-weight: 600; border: 2px solid; cursor: pointer; transition: all 0.12s; background: transparent; font-family: inherit; }
+.barrio-filter-btn.pc { border-color: var(--pc-color); color: var(--pc-color); }
+.barrio-filter-btn.pc.active { background: var(--pc-color); color: #fff; }
+.barrio-filter-btn.po { border-color: var(--po-color); color: var(--po-color); }
+.barrio-filter-btn.po.active { background: var(--po-color); color: #fff; }
+.barrio-filter-btn.ca { border-color: var(--ca-color); color: var(--ca-color); }
+.barrio-filter-btn.ca.active { background: var(--ca-color); color: #fff; }
+.barrio-filter-btn.all { border-color: var(--border); color: var(--text2); }
+.barrio-filter-btn.all.active { background: var(--text); color: #fff; border-color: var(--text); }
+
+/* ── Products ── */
+.product-list { display: flex; flex-direction: column; gap: 0.5rem; }
+.product-item { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.85rem 1rem; background: var(--bg); border-radius: var(--radius-sm); border: 1px solid var(--border); }
+.product-name { font-weight: 500; font-size: 0.95rem; }
+.product-desc { font-size: 0.8rem; color: var(--text2); }
+.product-price { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1rem; white-space: nowrap; }
+.add-btn { background: var(--accent); color: #fff; border: none; border-radius: 999px; width: 28px; height: 28px; font-size: 1.1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.12s; }
+.add-btn:hover { background: #3a6b1f; }
+
+/* ── Cart ── */
+.cart-panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; position: sticky; top: 80px; }
+
+/* ── Reviews ── */
+.review-item { border-bottom: 1px solid var(--border); padding: 1rem 0; }
+.review-item:last-child { border-bottom: none; }
+.review-author { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.4rem; }
+.review-avatar { width: 28px; height: 28px; border-radius: 50%; background: var(--accent-light); display: flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: 700; color: var(--accent); }
+.review-name { font-weight: 500; font-size: 0.88rem; }
+.review-stars { color: #E8A020; font-size: 0.85rem; margin-left: auto; }
+.review-text { font-size: 0.88rem; color: var(--text2); }
+.review-date { font-size: 0.75rem; color: var(--text3); margin-top: 0.3rem; }
+.star-input { display: flex; gap: 0.3rem; }
+.star-input span { font-size: 1.8rem; cursor: pointer; color: var(--border); transition: color 0.1s; }
+.star-input span.on { color: #E8A020; }
+
+/* ── Tables ── */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+th { text-align: left; padding: 0.65rem 0.85rem; font-family: 'Syne', sans-serif; font-size: 0.75rem; font-weight: 600; color: var(--text2); border-bottom: 1.5px solid var(--border); white-space: nowrap; }
+td { padding: 0.7rem 0.85rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: var(--bg); }
+
+/* ── Misc ── */
+.section-title { font-family: 'Syne', sans-serif; font-size: 1.1rem; font-weight: 700; margin-bottom: 1rem; }
+.section-sub { font-size: 0.85rem; color: var(--text2); margin-top: -0.6rem; margin-bottom: 1rem; }
+.upload-box { border: 2px dashed var(--border); border-radius: var(--radius-sm); padding: 1.5rem; text-align: center; cursor: pointer; transition: all 0.15s; color: var(--text2); font-size: 0.88rem; }
+.upload-box:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ── Modals ── */
+.modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 100; display: flex; align-items: center; justify-content: center; padding: 1rem; }
+.modal { background: var(--surface); border-radius: var(--radius); width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto; padding: 1.75rem; position: relative; }
+.modal-title { font-family: 'Syne', sans-serif; font-size: 1.2rem; font-weight: 700; margin-bottom: 1.25rem; }
+.modal-close { position: absolute; top: 1rem; right: 1rem; background: none; border: none; font-size: 1.2rem; cursor: pointer; color: var(--text2); }
+
+/* ── Toast ── */
+#toast { position: fixed; bottom: 1.5rem; right: 1.5rem; background: var(--text); color: #fff; padding: 0.75rem 1.25rem; border-radius: var(--radius-sm); font-size: 0.88rem; z-index: 200; display: none; animation: fadeUp 0.2s ease; }
+@keyframes fadeUp { from { opacity:0; transform: translateY(10px); } to { opacity:1; transform: translateY(0); } }
+@keyframes slideInRight { from { opacity:0; transform: translateX(20px); } to { opacity:1; transform: translateX(0); } }
+
+/* ── Payment ── */
+.pay-step { display: none; }
+.pay-step.active { display: block; }
+.pay-section-label { font-family: 'Syne', sans-serif; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text3); margin: 1.25rem 0 0.6rem; border-top: 1px solid var(--border); padding-top: 1rem; }
+.pay-section-label:first-child { margin-top: 0; border-top: none; padding-top: 0; }
+.card-input-row { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 0.5rem; }
+.pay-summary { background: var(--bg); border-radius: var(--radius-sm); padding: 1rem; margin-bottom: 1rem; }
+.pay-summary-row { display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 0.4rem; }
+.pay-summary-row.total { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1rem; border-top: 1.5px solid var(--border); padding-top: 0.6rem; margin-top: 0.3rem; }
+.pay-summary-row.commission { color: var(--text2); font-size: 0.78rem; }
+.pay-summary-row.vendor-part { color: var(--accent); font-size: 0.78rem; }
+.processing-overlay { text-align: center; padding: 2rem 0; }
+.processing-spinner { width: 48px; height: 48px; border: 4px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 1rem; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.success-icon { font-size: 3rem; margin-bottom: 1rem; }
+.vendor-card-preview { background: linear-gradient(135deg, var(--accent), #3a6b1f); border-radius: var(--radius); padding: 1.25rem; color: #fff; margin-bottom: 1rem; font-family: 'Syne', sans-serif; }
+.vendor-card-number { font-size: 1rem; letter-spacing: 0.15em; margin-bottom: 0.75rem; opacity: 0.9; }
+.vendor-card-meta { display: flex; justify-content: space-between; font-size: 0.78rem; opacity: 0.75; }
+
+/* ── Admin specific ── */
+.pending-card { border: 1.5px solid var(--gold); border-radius: var(--radius); padding: 1rem; background: var(--gold-light); margin-bottom: 0.75rem; }
+
+/* ── Mobile nav ── */
+.mobile-nav { display: none; position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface); border-top: 1px solid var(--border); padding: 0.5rem; z-index: 50; gap: 0.25rem; }
+@media(max-width:900px){ .mobile-nav { display: flex; } }
+.mobile-nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 0.15rem; padding: 0.4rem; border-radius: var(--radius-sm); cursor: pointer; font-size: 0.65rem; color: var(--text2); border: none; background: none; }
+.mobile-nav-item.active { color: var(--accent); background: var(--accent-light); }
+.mobile-nav-item .mni { font-size: 1.2rem; }
+
+/* ── Hero ── */
+.hero { background: var(--accent); border-radius: var(--radius); padding: 1.75rem; color: #fff; margin-bottom: 1.25rem; position: relative; overflow: hidden; }
+.hero::after { content: 'barrio'; position: absolute; right: -20px; bottom: -20px; font-family: 'Syne', sans-serif; font-size: 6rem; font-weight: 900; color: rgba(255,255,255,0.06); line-height: 1; }
+.hero h2 { font-family: 'Syne', sans-serif; font-size: 1.3rem; font-weight: 800; margin-bottom: 0.35rem; }
+.hero p { font-size: 0.88rem; opacity: 0.85; }
+
+/* ── Empty ── */
+.empty { text-align: center; padding: 3rem 1rem; color: var(--text2); }
+.empty .emj { font-size: 2.5rem; margin-bottom: 0.75rem; }
+.empty p { font-size: 0.9rem; }
+
+/* ── Tabs ── */
+.tabs { display: flex; gap: 0; border-bottom: 1.5px solid var(--border); margin-bottom: 1.25rem; }
+.tab-btn { padding: 0.6rem 1.1rem; font-size: 0.88rem; font-weight: 500; cursor: pointer; border: none; background: none; color: var(--text2); border-bottom: 2.5px solid transparent; margin-bottom: -1.5px; transition: all 0.12s; font-family: inherit; }
+.tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+/* ── Roles team ── */
+.team-member-row { display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem; background: var(--bg); border-radius: var(--radius-sm); margin-bottom: 0.5rem; border: 1px solid var(--border); }
+.team-avatar { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Syne', sans-serif; font-size: 0.75rem; font-weight: 700; flex-shrink: 0; }
+
+/* ── Delivery tracking ── */
+.map-container { background: linear-gradient(135deg, #e8f4f8, #d4e9f5); border-radius: var(--radius); padding: 1.25rem; position: relative; overflow: hidden; border: 1px solid #b8d8ea; min-height: 200px; }
+.map-grid { position: absolute; inset: 0; opacity: 0.15; background-image: linear-gradient(var(--blue) 1px, transparent 1px), linear-gradient(90deg, var(--blue) 1px, transparent 1px); background-size: 32px 32px; }
+.map-content { position: relative; z-index: 1; }
+.delivery-dot { display: inline-block; width: 14px; height: 14px; border-radius: 50%; background: var(--accent2); border: 2.5px solid white; box-shadow: 0 0 0 3px rgba(196,83,26,0.3); animation: deliveryPulse 1.5s ease-in-out infinite; }
+@keyframes deliveryPulse { 0%,100% { box-shadow: 0 0 0 3px rgba(196,83,26,0.3); } 50% { box-shadow: 0 0 0 7px rgba(196,83,26,0.1); } }
+.map-vehicle { font-size: 2rem; animation: moveVehicle 3s ease-in-out infinite alternate; display: inline-block; }
+@keyframes moveVehicle { from { transform: translateX(0); } to { transform: translateX(20px); } }
+.eta-bar { background: white; border-radius: var(--radius-sm); padding: 0.75rem 1rem; display: flex; align-items: center; justify-content: space-between; margin-top: 1rem; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+.eta-time { font-family: 'Syne', sans-serif; font-size: 1.4rem; font-weight: 800; color: var(--accent); }
+.delivery-progress { margin-top: 0.75rem; }
+.delivery-progress-bar { height: 6px; background: var(--border); border-radius: 999px; overflow: hidden; margin-top: 0.4rem; }
+.delivery-progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); border-radius: 999px; transition: width 1s ease; }
+
+/* ── Role registration ── */
+.role-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 1.5rem; }
+.role-btn { border: 2px solid var(--border); border-radius: var(--radius); padding: 1rem; cursor: pointer; text-align: center; transition: all 0.15s; background: var(--bg); }
+.role-btn:hover { border-color: var(--accent); }
+.role-btn.active { border-color: var(--accent); background: var(--accent-light); }
+.role-btn .icon { font-size: 1.8rem; margin-bottom: 0.4rem; }
+.role-btn .role-name { font-family: 'Syne', sans-serif; font-size: 0.9rem; font-weight: 600; }
+.role-btn .role-desc { font-size: 0.75rem; color: var(--text2); margin-top: 0.2rem; }
+
+/* ── Team section ── */
+.team-section { background: var(--bg); border-radius: var(--radius-sm); padding: 1rem; margin-top: 0.75rem; border: 1px solid var(--border); }
+.team-section-title { font-family: 'Syne', sans-serif; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text2); margin-bottom: 0.75rem; }
+
+/* ── Helpers ── */
+.text-success { color: var(--accent); }
+.text-danger { color: var(--danger); }
+.text-warning { color: var(--gold); }
+.text-muted { color: var(--text2); }
+.flex { display: flex; }
+.items-center { align-items: center; }
+.justify-between { justify-content: space-between; }
+.gap-1 { gap: 0.5rem; }
+.gap-2 { gap: 1rem; }
+.mt-1 { margin-top: 0.5rem; }
+.mt-2 { margin-top: 1rem; }
+.mt-3 { margin-top: 1.5rem; }
+.mb-1 { margin-bottom: 0.5rem; }
+.mb-2 { margin-bottom: 1rem; }
+.mb-3 { margin-bottom: 1.5rem; }
+.fw { width: 100%; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast"></div>
+
+<script>
+/* ══════════════════════════════════════════
+   BARRIOS CONFIG
+══════════════════════════════════════════ */
+const BARRIOS = {
+  'Punta Carretas': {
+    id: 'pc',
+    color: '#C4531A',
+    icon: '🏛️',
+    description: 'Zona residencial premium cerca del Shopping',
+    categories: ['Restaurante', 'Cafetería', 'Sushi', 'Heladería', 'Boutique', 'Farmacia']
+  },
+  'Pocitos': {
+    id: 'po',
+    color: '#2D5016',
+    icon: '🌊',
+    description: 'Barrio costero con vida de barrio auténtica',
+    categories: ['Comida', 'Almacén', 'Panadería', 'Verdulería', 'Ferretería', 'Farmacia']
+  },
+  'Carrasco': {
+    id: 'ca',
+    color: '#4A3B8C',
+    icon: '🌳',
+    description: 'Zona residencial tranquila y arbolada',
+    categories: ['Restaurante', 'Deli', 'Orgánicos', 'Florería', 'Vinos', 'Farmacia']
+  }
+};
+
+/* ══════════════════════════════════════════
+   DATABASE — Firebase Firestore + localStorage cache
+══════════════════════════════════════════ */
+const DB = {
+  get(k) { try { return JSON.parse(localStorage.getItem('barrio_'+k)) || null; } catch { return null; } },
+  set(k,v) { localStorage.setItem('barrio_'+k, JSON.stringify(v)); },
+  del(k) { localStorage.removeItem('barrio_'+k); }
+};
+
+// Firestore helpers — cada colección es un documento con array
+async function fsGet(collection) {
+  try {
+    const doc = await fsdb.collection('barrio').doc(collection).get();
+    return doc.exists ? (doc.data().data || []) : [];
+  } catch(e) { return DB.get(collection) || []; }
+}
+
+async function fsSet(collection, data) {
+  try {
+    await fsdb.collection('barrio').doc(collection).set({ data });
+    DB.set(collection, data); // cache local
+  } catch(e) { DB.set(collection, data); }
+}
+
+async function syncFromFirestore() {
+  // Trae todos los datos de Firestore y los cachea en localStorage
+  const [users, businesses, products, reviews, orders] = await Promise.all([
+    fsGet('users'), fsGet('businesses'), fsGet('products'), fsGet('reviews'), fsGet('orders')
+  ]);
+  DB.set('users', users);
+  DB.set('businesses', businesses);
+  DB.set('products', products);
+  DB.set('reviews', reviews);
+  DB.set('orders', orders);
+  return { users, businesses, products, reviews, orders };
+}
+
+async function initDB() {
+  // Limpiar datos demo viejos de localStorage
+  ['initialized','db_version'].forEach(k => { if(localStorage.getItem('barrio_'+k)) { /* keep */ } });
+  
+  // Sincronizar desde Firestore
+  const data = await syncFromFirestore();
+  
+  // Si no hay admin, crearlo en Firestore
+  const users = data.users;
+  if (!users.find(u => u.email === 'ariwolfson10@gmail.com')) {
+    const adminUser = { id: 'u0', email: 'ariwolfson10@gmail.com', password: 'Ariel1061', role: 'admin', name: 'Ariel Wolfson', apellido: '', createdAt: new Date().toISOString() };
+    users.push(adminUser);
+    await fsSet('users', users);
+  }
+  if (!data.businesses.length) await fsSet('businesses', []);
+  if (!data.products.length) await fsSet('products', []);
+  if (!data.reviews.length) await fsSet('reviews', []);
+  if (!data.orders.length) await fsSet('orders', []);
+}
+
+/* ══════════════════════════════════════════
+   STATE
+══════════════════════════════════════════ */
+let currentUser = null;
+let currentPage = null;
+let cart = {};
+let selectedBizId = null;
+let activeCat = 'Todos';
+let activeBarrio = 'Todos';
+let searchQ = '';
+let locationWatcher = null;
+let deliveryLocation = null;
+
+function getUser() { return DB.get('session'); }
+function setUser(u) { DB.set('session', u); currentUser = u; }
+
+// Sync helpers — wrap DB.set para también escribir en Firestore
+async function fsSetUsers(users) { await fsSet('users', users); DB.set('users', users); }
+async function fsSetBusinesses(biz) { await fsSet('businesses', biz); DB.set('businesses', biz); }
+async function fsSetProducts(prod) { await fsSet('products', prod); DB.set('products', prod); }
+async function fsSetReviews(rev) { await fsSet('reviews', rev); DB.set('reviews', rev); }
+async function fsSetOrders(ord) { await fsSet('orders', ord); DB.set('orders', ord); }
+function logout() {
+  stopLocationTracking();
+  if (notifInterval) clearInterval(notifInterval);
+  if (_trackingPollInterval) { clearInterval(_trackingPollInterval); _trackingPollInterval = null; }
+  DB.del('session'); currentUser = null; render('login');
+}
+
+/* ══════════════════════════════════════════
+   HELPERS
+══════════════════════════════════════════ */
+function uid() { return 'u' + Date.now() + Math.random().toString(36).slice(2,6); }
+function bid() { return 'b' + Date.now(); }
+function pid() { return 'p' + Date.now() + Math.random().toString(36).slice(2,6); }
+function rid() { return 'r' + Date.now(); }
+function oid() { return 'o' + Date.now(); }
+
+function toast(msg, dur=3000) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  clearTimeout(t._to);
+  t._to = setTimeout(() => t.style.display='none', dur);
+}
+
+function stars(n, editable=false) {
+  if (editable) {
+    return `<div class="star-input" id="star-input">
+      ${[1,2,3,4,5].map(i=>`<span class="${i<=n?'on':''}" onclick="pickStar(${i})" data-v="${i}">★</span>`).join('')}
+    </div>`;
+  }
+  const full = Math.round(n);
+  return `<span class="stars-display">${'★'.repeat(full)}${'☆'.repeat(5-full)}</span> <span style="font-size:0.82rem;color:var(--text2)">${n.toFixed(1)}</span>`;
+}
+
+let pickedStar = 0;
+function pickStar(v) {
+  pickedStar = v;
+  document.querySelectorAll('#star-input span').forEach(s => {
+    s.classList.toggle('on', parseInt(s.dataset.v) <= v);
+  });
+}
+
+function initials(name) { return name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase(); }
+function fmtDate(d) { return new Date(d).toLocaleDateString('es-UY', { day:'numeric', month:'short', year:'numeric' }); }
+function fmtMoney(n) { return '$' + Math.round(n).toLocaleString('es-UY'); }
+function getBizColor(biz) {
+  const colors = ['#C4531A','#2D5016','#4A3B8C','#B8860B','#1A5C6B','#8C2D5C'];
+  return biz.color || colors[biz.id.charCodeAt(1) % colors.length];
+}
+function barrioClass(b) {
+  if (b === 'Punta Carretas') return 'pc';
+  if (b === 'Pocitos') return 'po';
+  if (b === 'Carrasco') return 'ca';
+  return '';
+}
+function barrioLabel(b) {
+  const info = BARRIOS[b];
+  if (!info) return b;
+  return `<span class="barrio-pill barrio-${info.id}">${info.icon} ${b}</span>`;
+}
+
+/* ══════════════════════════════════════════
+   CARD VALIDATION
+══════════════════════════════════════════ */
+function validateCard(num, exp, cvv, name) {
+  const errors = [];
+  const clean = num.replace(/\s/g,'');
+
+  // Number length
+  if (!clean || clean.length < 15) {
+    errors.push('El número de tarjeta debe tener al menos 15 dígitos');
+    return errors; // stop here, rest won't make sense
+  }
+  if (!/^\d+$/.test(clean)) {
+    errors.push('El número de tarjeta solo puede contener dígitos');
+    return errors;
+  }
+  // Luhn check
+  if (!luhnCheck(clean)) {
+    errors.push('El número de tarjeta no es válido. Revisá que lo escribiste bien');
+    return errors;
+  }
+
+  // Expiry
+  if (!exp || !/^\d{2}\/\d{2}$/.test(exp)) {
+    errors.push('La fecha de vencimiento debe tener el formato MM/AA');
+  } else {
+    const [mm, yy] = exp.split('/').map(Number);
+    if (mm < 1 || mm > 12) {
+      errors.push('El mes de vencimiento debe ser entre 01 y 12');
+    } else {
+      const now = new Date();
+      const expDate = new Date(2000 + yy, mm, 0); // last day of expiry month
+      if (expDate < now) errors.push('La tarjeta está vencida. Usá una tarjeta vigente');
+    }
+  }
+
+  // CVV
+  const isAmex = /^3[47]/.test(clean);
+  const cvvLen = isAmex ? 4 : 3;
+  if (!cvv) {
+    errors.push(`El CVV es obligatorio`);
+  } else if (!/^\d+$/.test(cvv)) {
+    errors.push('El CVV solo puede contener dígitos');
+  } else if (cvv.length < cvvLen) {
+    errors.push(`El CVV debe tener ${cvvLen} dígitos para esta tarjeta`);
+  }
+
+  // Name
+  if (name !== undefined) {
+    if (!name || name.trim().length < 3) {
+      errors.push('Ingresá el nombre completo tal como figura en la tarjeta');
+    } else if (!/^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]+$/.test(name.trim())) {
+      errors.push('El nombre del titular solo puede contener letras');
+    }
+  }
+
+  return errors;
+}
+
+function luhnCheck(num) {
+  let sum = 0, double = false;
+  for (let i = num.length - 1; i >= 0; i--) {
+    let digit = parseInt(num[i]);
+    if (double) { digit *= 2; if (digit > 9) digit -= 9; }
+    sum += digit;
+    double = !double;
+  }
+  return sum % 10 === 0;
+}
+
+function hasFunds(num) {
+  // Simulate: cards starting with 9999 or 0000 = no funds
+  const clean = num.replace(/\s/g,'');
+  return !clean.startsWith('9999') && !clean.startsWith('0000');
+}
+
+function getCardBrand(num) {
+  if (/^4/.test(num)) return 'Visa';
+  if (/^5[1-5]/.test(num)) return 'Mastercard';
+  if (/^3[47]/.test(num)) return 'Amex';
+  if (/^6011/.test(num)) return 'Discover';
+  return 'Tarjeta';
+}
+
+function fmtCardInput(inp) {
+  let v = inp.value.replace(/\D/g,'').slice(0,16);
+  inp.value = v.replace(/(.{4})/g,'$1 ').trim();
+}
+function fmtExpInput(inp) {
+  let v = inp.value.replace(/\D/g,'');
+  if (v.length >= 2) v = v.slice(0,2) + '/' + v.slice(2,4);
+  inp.value = v;
+}
+function detectCardBrand(val) {
+  const num = val.replace(/\s/g,'');
+  const el = document.getElementById('card-brand-display');
+  if (!el) return;
+  if (/^4/.test(num)) el.textContent = '💳 Visa';
+  else if (/^5[1-5]/.test(num)) el.textContent = '💳 Mastercard';
+  else if (/^3[47]/.test(num)) el.textContent = '💳 American Express';
+  else if (num.length > 0) el.textContent = '💳 Tarjeta';
+  else el.textContent = '';
+}
+
+/* ══════════════════════════════════════════
+   LOCATION TRACKING (Delivery)
+══════════════════════════════════════════ */
+function startLocationTracking(orderId) {
+  if (!navigator.geolocation) {
+    // Simulate location for demo
+    simulateLocationTracking(orderId);
+    return;
+  }
+  locationWatcher = navigator.geolocation.watchPosition(
+    (pos) => {
+      const loc = { lat: pos.coords.latitude, lng: pos.coords.longitude, ts: Date.now() };
+      deliveryLocation = loc;
+      updateOrderLocation(orderId, loc);
+    },
+    () => simulateLocationTracking(orderId),
+    { enableHighAccuracy: true, timeout: 10000 }
+  );
+}
+
+function simulateLocationTracking(orderId) {
+  // Simulate movement for demo — 12 steps over ~2 minutes
+  let step = 0;
+  const path = [
+    { lat: -34.9100, lng: -56.1650 },
+    { lat: -34.9110, lng: -56.1630 },
+    { lat: -34.9122, lng: -56.1610 },
+    { lat: -34.9135, lng: -56.1590 },
+    { lat: -34.9148, lng: -56.1572 },
+    { lat: -34.9158, lng: -56.1555 },
+    { lat: -34.9165, lng: -56.1535 },
+    { lat: -34.9170, lng: -56.1515 },
+    { lat: -34.9175, lng: -56.1500 },
+    { lat: -34.9178, lng: -56.1488 },
+    { lat: -34.9180, lng: -56.1478 },
+    { lat: -34.9182, lng: -56.1470 }
+  ];
+  const totalSteps = path.length;
+  const iv = setInterval(() => {
+    if (step >= totalSteps) { clearInterval(iv); return; }
+    const progress = Math.round((step / (totalSteps - 1)) * 100);
+    const etaMins = Math.max(1, Math.round(((totalSteps - 1 - step) / (totalSteps - 1)) * 12));
+    const loc = { ...path[step], ts: Date.now(), simulated: true, progress, etaMins };
+    deliveryLocation = loc;
+    updateOrderLocation(orderId, loc);
+    step++;
+  }, 8000); // update every 8 seconds
+  window._locationSimInterval = iv;
+}
+
+function updateOrderLocation(orderId, loc) {
+  const orders = DB.get('orders') || [];
+  const o = orders.find(o => o.id === orderId);
+  if (o) {
+    o.deliveryLocation = loc;
+    fsSetOrders(orders);
+  }
+}
+
+function stopLocationTracking() {
+  if (locationWatcher && navigator.geolocation) {
+    navigator.geolocation.clearWatch(locationWatcher);
+    locationWatcher = null;
+  }
+  if (window._locationSimInterval) {
+    clearInterval(window._locationSimInterval);
+    window._locationSimInterval = null;
+  }
+  deliveryLocation = null;
+}
+
+function clearOrderLocation(orderId) {
+  const orders = DB.get('orders') || [];
+  const o = orders.find(o => o.id === orderId);
+  if (o) {
+    delete o.deliveryLocation;
+    fsSetOrders(orders);
+  }
+  stopLocationTracking();
+}
+
+/* ══════════════════════════════════════════
+   NOTIFICATIONS
+══════════════════════════════════════════ */
+let notifInterval = null;
+let lastNotifCheck = Date.now();
+
+function startNotifPolling() {
+  lastNotifCheck = Date.now();
+  if (notifInterval) clearInterval(notifInterval);
+  notifInterval = setInterval(checkNewNotifications, 3000);
+}
+
+function checkNewNotifications() {
+  const notifs = DB.get('notifications') || [];
+  const unread = notifs.filter(n => n.targetId === currentUser?.id && !n.read && new Date(n.createdAt).getTime() > lastNotifCheck - 200);
+  unread.forEach(n => { showNotifBanner(n); n.read = true; });
+  if (unread.length) DB.set('notifications', notifs);
+  lastNotifCheck = Date.now();
+  updateNotifBadge();
+}
+
+function updateNotifBadge() {
+  const notifs = DB.get('notifications') || [];
+  const count = notifs.filter(n => n.targetId === currentUser?.id && !n.read).length;
+  const badge = document.getElementById('notif-badge');
+  if (badge) { badge.textContent = count; badge.style.display = count > 0 ? 'flex' : 'none'; }
+}
+
+function showNotifBanner(n) {
+  const existing = document.getElementById('notif-banner');
+  if (existing) existing.remove();
+  const div = document.createElement('div');
+  div.id = 'notif-banner';
+  div.style.cssText = `position:fixed;top:1rem;right:1rem;z-index:500;background:#fff;border:1.5px solid var(--border);border-radius:var(--radius);padding:1rem 1.25rem;box-shadow:0 8px 32px rgba(0,0,0,0.15);max-width:320px;animation:slideInRight 0.3s ease;cursor:pointer`;
+  div.innerHTML = `<div style="display:flex;align-items:flex-start;gap:0.75rem">
+    <div style="font-size:1.5rem;flex-shrink:0">${n.icon||'🔔'}</div>
+    <div style="flex:1">
+      <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:0.9rem;margin-bottom:0.2rem">${n.title}</div>
+      <div style="font-size:0.82rem;color:var(--text2)">${n.body}</div>
+    </div>
+    <button onclick="document.getElementById('notif-banner').remove()" style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:1rem;flex-shrink:0">✕</button>
+  </div>`;
+  div.onclick = (e) => { if(e.target.tagName==='BUTTON') return; div.remove(); if(n.action) render(n.action); };
+  document.body.appendChild(div);
+  setTimeout(() => { if (div.parentNode) div.remove(); }, 6000);
+}
+
+function pushNotif(targetId, icon, title, body, action) {
+  const notifs = DB.get('notifications') || [];
+  notifs.push({ id:'n'+Date.now(), targetId, icon, title, body, action, read:false, createdAt:new Date().toISOString() });
+  DB.set('notifications', notifs);
+}
+
+function renderNotifs() {
+  const notifs = (DB.get('notifications')||[]).filter(n=>n.targetId===currentUser?.id).reverse();
+  const all = DB.get('notifications')||[];
+  all.forEach(n=>{ if(n.targetId===currentUser?.id) n.read=true; });
+  DB.set('notifications', all);
+  setTimeout(updateNotifBadge, 100);
+  const timeAgo = (ts) => {
+    const s = Math.floor((Date.now()-new Date(ts))/1000);
+    if(s<60) return 'hace un momento';
+    if(s<3600) return `hace ${Math.floor(s/60)} min`;
+    return fmtDate(ts);
+  };
+  const rolePage = currentUser?.role==='vendor'?'vendor_dashboard':currentUser?.role==='delivery'?'delivery_orders':currentUser?.role==='admin'?'admin':'home';
+  return shell('Notificaciones', `
+    ${notifs.length ? notifs.map(n=>`
+      <div class="card mb-2" style="display:flex;align-items:flex-start;gap:1rem;cursor:pointer" onclick="render('${n.action||rolePage}')">
+        <div style="font-size:1.8rem;flex-shrink:0">${n.icon||'🔔'}</div>
+        <div style="flex:1">
+          <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:0.95rem">${n.title}</div>
+          <div style="font-size:0.85rem;color:var(--text2);margin-top:0.2rem">${n.body}</div>
+          <div style="font-size:0.75rem;color:var(--text3);margin-top:0.35rem">${timeAgo(n.createdAt)}</div>
+        </div>
+      </div>
+    `).join('') : `<div class="empty"><div class="emj">🔔</div><p>No tenés notificaciones todavía.</p></div>`}
+  `, rolePage);
+}
+
+/* ══════════════════════════════════════════
+   RENDER ENGINE
+══════════════════════════════════════════ */
+function render(page, opts={}) {
+  currentPage = page;
+  const app = document.getElementById('app');
+  const pages = {
+    notifs: renderNotifs,
+    login: renderLogin,
+    register: renderRegister,
+    home: renderHome,
+    detail: renderDetail,
+    orders: renderOrders,
+    profile: renderProfile,
+    vendor_dashboard: renderVendorDashboard,
+    vendor_products: renderVendorProducts,
+    vendor_orders: renderVendorOrders,
+    vendor_reviews: renderVendorReviews,
+    vendor_team: renderVendorTeam,
+    delivery_orders: renderDeliveryOrders,
+    delivery_active: renderDeliveryActive,
+    admin: renderAdmin,
+    admin_users: renderAdminUsers,
+    admin_businesses: renderAdminBusinesses,
+    admin_orders: renderAdminOrders,
+    admin_reviews: renderAdminReviews,
+    admin_settings: renderAdminSettings,
+    admin_commissions: renderAdminCommissions
+  };
+  if (pages[page]) {
+    app.innerHTML = pages[page](opts);
+    attachHandlers(page, opts);
+  }
+}
+
+/* ══════════════════════════════════════════
+   AUTH PAGES
+══════════════════════════════════════════ */
+function renderLogin() {
+  return `<div class="auth-wrap">
+    <div class="auth-left">
+      <div class="auth-logo">barrio<span>.</span></div>
+      <div style="margin-top:1rem">
+        <div style="display:flex;flex-direction:column;gap:0.75rem">
+          ${Object.entries(BARRIOS).map(([name,info])=>`
+            <div style="display:flex;align-items:center;gap:0.75rem">
+              <div style="font-size:1.5rem">${info.icon}</div>
+              <div>
+                <div style="font-family:'Syne',sans-serif;font-weight:700;color:#fff;font-size:0.95rem">${name}</div>
+                <div style="font-size:0.78rem;color:rgba(255,255,255,0.6)">${info.description}</div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+      <div class="auth-tagline">El marketplace de tu barrio.<br>Solo Punta Carretas, Pocitos y Carrasco.</div>
+      <div style="color:rgba(255,255,255,0.5);font-size:0.8rem;">© 2025 Barrio · Montevideo</div>
+    </div>
+    <div class="auth-right">
+      <div class="auth-title">Bienvenido de vuelta</div>
+      <div class="auth-sub">Ingresá a tu cuenta para continuar</div>
+      <div class="field"><label>Correo electrónico</label><input type="email" id="l-email" placeholder="tu@mail.com"></div>
+      <div class="field"><label>Contraseña</label><input type="password" id="l-pass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"></div>
+      <div id="login-err" class="error-banner"></div>
+      <button class="btn btn-primary" onclick="doLogin()">Ingresar</button>
+      <div class="divider">¿No tenés cuenta?</div>
+      <button class="btn btn-secondary" onclick="render('register')">Crear cuenta gratis</button>
+    </div>
+  </div>`;
+}
+
+function renderRegister() {
+  return `<div class="auth-wrap">
+    <div class="auth-left">
+      <div class="auth-logo">barrio<span>.</span></div>
+      <div class="auth-tagline">Unite a la comunidad.<br>Compradores y vendedores del mismo barrio.</div>
+      <div style="color:rgba(255,255,255,0.5);font-size:0.8rem;">© 2025 Barrio · Montevideo</div>
+    </div>
+    <div class="auth-right" style="max-width:540px;">
+      <div class="auth-title">Crear cuenta</div>
+      <div class="auth-sub">¿Cómo querés usar la app?</div>
+      <div class="role-pick">
+        <div class="role-btn active" id="rb-comprador" onclick="selectRegRole('comprador')">
+          <div class="icon">🛍️</div>
+          <div class="role-name">Comprador</div>
+          <div class="role-desc">Quiero pedir a negocios del barrio</div>
+        </div>
+        <div class="role-btn" id="rb-vendedor" onclick="selectRegRole('vendedor')">
+          <div class="icon">🏪</div>
+          <div class="role-name">Vendedor</div>
+          <div class="role-desc">Tengo un negocio en el barrio</div>
+        </div>
+      </div>
+
+      <div id="form-comprador">
+        <div class="field-row">
+          <div class="field"><label>Nombre</label><input id="r-nombre" placeholder="Nicolás"></div>
+          <div class="field"><label>Apellidos</label><input id="r-apellido" placeholder="García"></div>
+        </div>
+        <div class="field"><label>Correo electrónico</label><input type="email" id="r-email" placeholder="nico@mail.com"></div>
+        <div class="field"><label>Contraseña</label><input type="password" id="r-pass" placeholder="Mínimo 6 caracteres"></div>
+        <div class="field"><label>Fecha de nacimiento</label><input type="date" id="r-fecha"></div>
+        <div class="note">⚠️ Debés tener 18 años o más para registrarte.</div>
+        <button class="btn btn-primary" onclick="doRegisterComprador()">Crear cuenta</button>
+      </div>
+
+      <div id="form-vendedor" style="display:none;">
+        <div style="font-family:'Syne',sans-serif;font-size:0.78rem;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:0.75rem;">👤 Datos del dueño / cuenta principal</div>
+        <div class="field-row">
+          <div class="field"><label>Nombre completo</label><input id="v-nombre" placeholder="María Eugenia López"></div>
+          <div class="field"><label>Correo electrónico</label><input type="email" id="v-email" placeholder="maru@negocio.com"></div>
+        </div>
+        <div class="field"><label>Contraseña (cuenta principal)</label><input type="password" id="v-pass" placeholder="Mínimo 6 caracteres"></div>
+        <div class="field"><label>Cédula de identidad (foto)</label>
+          <div class="upload-box" onclick="toast('En la app real: abre la cámara')">📷 Toca para subir foto de cédula</div>
+        </div>
+
+        <div style="font-family:'Syne',sans-serif;font-size:0.78rem;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:0.06em;margin:1rem 0 0.75rem;">🏪 Datos del negocio</div>
+        <div class="field"><label>Nombre del negocio</label><input id="v-bizname" placeholder="Maru Empanadas"></div>
+        <div class="field"><label>Barrio</label>
+          <select id="v-barrio">
+            <option value="">— Seleccioná el barrio —</option>
+            <option>Punta Carretas</option>
+            <option>Pocitos</option>
+            <option>Carrasco</option>
+          </select>
+        </div>
+        <div class="field"><label>Categoría</label>
+          <select id="v-cat" onchange="updateCatOptions()">
+            <option>Comida</option><option>Almacén</option><option>Panadería</option>
+            <option>Verdulería</option><option>Farmacia</option><option>Ferretería</option>
+            <option>Restaurante</option><option>Cafetería</option><option>Sushi</option>
+            <option>Heladería</option><option>Boutique</option><option>Deli</option>
+            <option>Orgánicos</option><option>Florería</option><option>Vinos</option>
+            <option>Otro</option>
+          </select>
+        </div>
+        <div class="field"><label>Descripción</label><textarea id="v-desc" placeholder="Contá qué ofrecés..."></textarea></div>
+        <div class="field"><label>Dirección</label><input id="v-dir" placeholder="Ej: Bvar España 2540, Pocitos"></div>
+        <div class="field-row">
+          <div class="field"><label>Teléfono / WhatsApp</label><input id="v-tel" placeholder="099 123 456"></div>
+          <div class="field"><label>RUT (opcional)</label><input id="v-rut" placeholder="21 234567 0001"></div>
+        </div>
+        <div class="field"><label>Horario de atención</label><input id="v-horario" placeholder="Lun–Sáb 10:00–20:00"></div>
+        <div class="field-row">
+          <div class="field"><label>Radio de entrega (km)</label>
+            <select id="v-radius"><option value="1">1 km</option><option value="2" selected>2 km</option><option value="3">3 km</option><option value="5">5 km</option></select>
+          </div>
+          <div class="field"><label>¿Hacés delivery?</label>
+            <select id="v-delivery"><option value="true">Sí, delivery</option><option value="false">Solo retiro</option></select>
+          </div>
+        </div>
+
+        <div style="font-family:'Syne',sans-serif;font-size:0.78rem;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:0.06em;margin:1rem 0 0.5rem;">👥 Equipo (usuarios adicionales)</div>
+        <div class="note" style="background:var(--blue-light);border-color:#b8d8ea;color:var(--blue)">
+          Podés agregar usuarios con roles específicos. Cada uno tendrá sus propias credenciales para ingresar a la plataforma.
+        </div>
+
+        <div id="team-members-list"></div>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:1rem">
+          <button type="button" class="btn btn-secondary btn-sm" style="width:auto" onclick="addTeamMember('admin')">+ Admin</button>
+          <button type="button" class="btn btn-secondary btn-sm" style="width:auto" onclick="addTeamMember('vendedor')">+ Vendedor</button>
+          <button type="button" class="btn btn-secondary btn-sm" style="width:auto" onclick="addTeamMember('delivery')">+ Delivery</button>
+        </div>
+
+        <div style="font-family:'Syne',sans-serif;font-size:0.78rem;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:0.06em;margin:1rem 0 0.5rem;">💳 Tarjeta para recibir pagos</div>
+        <div class="note" style="background:var(--accent-light);border-color:#b2d989;color:var(--accent)">🏦 Los pagos (85% del total) se depositarán en esta tarjeta. La tarjeta debe ser válida y tener saldo suficiente para verificación.</div>
+        <div class="error-banner" id="card-err-reg"></div>
+        <div class="field"><label>Número de tarjeta</label><input id="v-card-num" placeholder="1234 5678 9012 3456" maxlength="19" oninput="fmtCardInput(this);detectCardBrandReg(this.value)"></div>
+        <div id="card-brand-reg" style="font-size:0.8rem;color:var(--text2);margin-top:-0.5rem;margin-bottom:0.75rem"></div>
+        <div class="card-input-row">
+          <div class="field"><label>Titular</label><input id="v-card-name" placeholder="NOMBRE APELLIDO" style="text-transform:uppercase"></div>
+          <div class="field"><label>Vencimiento</label><input id="v-card-exp" placeholder="MM/YY" maxlength="5" oninput="fmtExpInput(this)"></div>
+          <div class="field"><label>CVV</label><input id="v-card-cvv" placeholder="123" maxlength="4" type="password"></div>
+        </div>
+        <button class="btn btn-primary" onclick="doRegisterVendedor()">Enviar para revisión</button>
+      </div>
+
+      <div class="divider">¿Ya tenés cuenta?</div>
+      <button class="btn btn-secondary" onclick="render('login')">Iniciar sesión</button>
+    </div>
+  </div>`;
+}
+
+function detectCardBrandReg(val) {
+  const el = document.getElementById('card-brand-reg');
+  if (!el) return;
+  const num = val.replace(/\s/g,'');
+  if (/^4/.test(num)) el.textContent = '💳 Visa';
+  else if (/^5[1-5]/.test(num)) el.textContent = '💳 Mastercard';
+  else if (/^3[47]/.test(num)) el.textContent = '💳 American Express';
+  else if (num.length > 0) el.textContent = '💳 Tarjeta';
+  else el.textContent = '';
+}
+
+// Team members management during registration
+let teamMembers = [];
+let teamMemberCounts = { admin: 0, vendedor: 0, delivery: 0 };
+
+function addTeamMember(role) {
+  const id = 'tm_' + Date.now();
+  teamMembers.push({ id, role, username: '', password: '' });
+  teamMemberCounts[role]++;
+  renderTeamMembersList();
+}
+
+function removeTeamMember(id) {
+  const m = teamMembers.find(m => m.id === id);
+  if (m) teamMemberCounts[m.role]--;
+  teamMembers = teamMembers.filter(m => m.id !== id);
+  renderTeamMembersList();
+}
+
+function renderTeamMembersList() {
+  const container = document.getElementById('team-members-list');
+  if (!container) return;
+  const roleLabels = { admin: { label: 'Admin', color: 'var(--purple)', bg: 'var(--purple-light)', icon: '👑' }, vendedor: { label: 'Vendedor', color: 'var(--accent)', bg: 'var(--accent-light)', icon: '🏪' }, delivery: { label: 'Delivery', color: 'var(--blue)', bg: 'var(--blue-light)', icon: '🛵' } };
+  container.innerHTML = teamMembers.map(m => {
+    const rl = roleLabels[m.role];
+    return `<div class="team-section" id="tmrow-${m.id}">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.75rem">
+        <span style="font-family:'Syne',sans-serif;font-size:0.82rem;font-weight:700;background:${rl.bg};color:${rl.color};padding:0.2rem 0.7rem;border-radius:999px">${rl.icon} ${rl.label}</span>
+        <button type="button" onclick="removeTeamMember('${m.id}')" style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:1rem">✕</button>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Usuario</label><input placeholder="usuario_${m.role}" oninput="updateTeamMember('${m.id}','username',this.value)" value="${m.username}"></div>
+        <div class="field"><label>Contraseña</label><input type="password" placeholder="Mínimo 6 caracteres" oninput="updateTeamMember('${m.id}','password',this.value)" value="${m.password}"></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function updateTeamMember(id, field, value) {
+  const m = teamMembers.find(m => m.id === id);
+  if (m) m[field] = value;
+}
+
+let regRole = 'comprador';
+function selectRegRole(role) {
+  regRole = role;
+  document.getElementById('rb-comprador').classList.toggle('active', role==='comprador');
+  document.getElementById('rb-vendedor').classList.toggle('active', role==='vendedor');
+  document.getElementById('form-comprador').style.display = role==='comprador'?'block':'none';
+  document.getElementById('form-vendedor').style.display = role==='vendedor'?'block':'none';
+  if (role === 'vendedor') { teamMembers = []; teamMemberCounts = {admin:0,vendedor:0,delivery:0}; renderTeamMembersList(); }
+}
+
+async function doLogin() {
+  const email = document.getElementById('l-email').value.trim();
+  const pass = document.getElementById('l-pass').value;
+  if (!email||!pass) { showLoginErr('Completá todos los campos'); return; }
+  
+  // Mostrar loading
+  const btn = document.querySelector('#login-form .btn-primary');
+  if (btn) { btn.textContent = 'Iniciando sesión...'; btn.disabled = true; }
+  
+  try {
+    // Sincronizar usuarios desde Firestore antes de validar
+    await syncFromFirestore();
+    const users = DB.get('users') || [];
+    const u = users.find(u => u.email===email && u.password===pass);
+    if (!u) { showLoginErr('Email o contraseña incorrectos'); return; }
+    if (u.suspended) { showLoginErr('Tu cuenta está suspendida. Contactá al administrador.'); return; }
+    setUser(u);
+    routeByRole(u);
+  } catch(e) {
+    // Fallback a localStorage si falla Firestore
+    const users = DB.get('users') || [];
+    const u = users.find(u => u.email===email && u.password===pass);
+    if (!u) { showLoginErr('Email o contraseña incorrectos'); return; }
+    if (u.suspended) { showLoginErr('Tu cuenta está suspendida. Contactá al administrador.'); return; }
+    setUser(u);
+    routeByRole(u);
+  } finally {
+    if (btn) { btn.textContent = 'Iniciar sesión'; btn.disabled = false; }
+  }
+}
+
+function showLoginErr(msg) {
+  const el = document.getElementById('login-err');
+  if (el) { el.textContent = msg; el.style.display = 'block'; }
+  else toast(msg);
+}
+
+function routeByRole(u) {
+  startNotifPolling();
+  if (u.role==='admin') render('admin');
+  else if (u.role==='vendor') render('vendor_dashboard');
+  else if (u.role==='delivery') render('delivery_orders');
+  else render('home');
+}
+
+async function doRegisterComprador() {
+  const nombre = document.getElementById('r-nombre').value.trim();
+  const apellido = document.getElementById('r-apellido').value.trim();
+  const email = document.getElementById('r-email').value.trim();
+  const pass = document.getElementById('r-pass').value;
+  const fecha = document.getElementById('r-fecha').value;
+  if (!nombre||!apellido||!email||!pass||!fecha) { toast('Completá todos los campos'); return; }
+  if (pass.length < 6) { toast('La contraseña debe tener al menos 6 caracteres'); return; }
+  const age = (new Date() - new Date(fecha)) / (365.25*24*3600*1000);
+  if (age < 18) { toast('Debés ser mayor de 18 años'); return; }
+  const users = DB.get('users') || [];
+  if (users.find(u=>u.email===email)) { toast('Ya existe una cuenta con ese email'); return; }
+  const u = { id:uid(), email, password:pass, role:'buyer', name:nombre, apellido, birthdate:fecha, createdAt:new Date().toISOString() };
+  users.push(u);
+  await fsSetUsers(users);
+  setUser(u);
+  toast('¡Cuenta creada! Bienvenido/a '+nombre);
+  render('home');
+}
+
+async function doRegisterVendedor() {
+  const nombre = document.getElementById('v-nombre').value.trim();
+  const email = document.getElementById('v-email').value.trim();
+  const pass = document.getElementById('v-pass').value;
+  const bizname = document.getElementById('v-bizname').value.trim();
+  const barrio = document.getElementById('v-barrio').value;
+  const cat = document.getElementById('v-cat').value;
+  const desc = document.getElementById('v-desc').value.trim();
+  const dir = document.getElementById('v-dir').value.trim();
+  const tel = document.getElementById('v-tel').value.trim();
+  const rut = document.getElementById('v-rut').value.trim();
+  const horario = document.getElementById('v-horario').value.trim();
+  const radius = parseInt(document.getElementById('v-radius').value);
+  const delivery = document.getElementById('v-delivery').value === 'true';
+  const cardNum = document.getElementById('v-card-num').value.replace(/\s/g,'').trim();
+  const cardName = document.getElementById('v-card-name').value.trim();
+  const cardExp = document.getElementById('v-card-exp').value.trim();
+  const cardCvv = document.getElementById('v-card-cvv').value.trim();
+
+  if (!nombre||!email||!pass||!bizname||!barrio||!cat||!dir||!tel) { toast('Completá los campos obligatorios'); return; }
+  if (pass.length < 6) { toast('La contraseña debe tener al menos 6 caracteres'); return; }
+
+  // Card validation
+  const errBanner = document.getElementById('card-err-reg');
+  const cardErrors = validateCard(cardNum, cardExp, cardCvv, cardName);
+  if (cardErrors.length > 0) {
+    errBanner.textContent = '❌ ' + cardErrors.join(' · ');
+    errBanner.style.display = 'block';
+    errBanner.scrollIntoView({behavior:'smooth',block:'nearest'});
+    return;
+  }
+  if (!hasFunds(cardNum)) {
+    errBanner.textContent = '❌ Saldo insuficiente. La tarjeta no tiene fondos para la verificación inicial. Ingresá otra tarjeta.';
+    errBanner.style.display = 'block';
+    errBanner.scrollIntoView({behavior:'smooth',block:'nearest'});
+    return;
+  }
+  errBanner.style.display = 'none';
+
+  // Validate team members
+  for (const m of teamMembers) {
+    if (!m.username || !m.password) { toast('Completá usuario y contraseña de todos los miembros del equipo'); return; }
+    if (m.password.length < 6) { toast(`La contraseña de ${m.username} debe tener al menos 6 caracteres`); return; }
+  }
+
+  const users = DB.get('users') || [];
+  if (users.find(u=>u.email===email)) { toast('Ya existe una cuenta con ese email'); return; }
+
+  const uid_ = uid();
+  const bizId = bid();
+
+  // Create main vendor account
+  const u = { id:uid_, email, password:pass, role:'vendor', name:nombre, apellido:'', bizId, createdAt:new Date().toISOString(),
+    payoutCard: { number:cardNum, name:cardName, exp:cardExp, cvv:cardCvv } };
+  users.push(u);
+
+  // Create team member accounts
+  for (const m of teamMembers) {
+    const roleMap = { admin:'admin', vendedor:'vendor', delivery:'delivery' };
+    const tm = { id:uid(), email:`${m.username}@${bizname.toLowerCase().replace(/\s/g,'')}.barrio`, password:m.password,
+      role:roleMap[m.role], name:m.username, apellido:'', bizId, teamRole:m.role,
+      isTeamMember:true, parentVendorId:uid_, createdAt:new Date().toISOString() };
+    users.push(tm);
+  }
+  await fsSetUsers(users);
+
+  const emojis = {'Comida':'🍽️','Almacén':'🧀','Panadería':'🥐','Verdulería':'🥦','Farmacia':'💊','Ferretería':'🔧','Restaurante':'🍴','Cafetería':'☕','Sushi':'🍣','Heladería':'🍦','Boutique':'👗','Deli':'🥗','Orgánicos':'🌿','Florería':'🌸','Vinos':'🍷','Otro':'🏪'};
+  const colors = {'Comida':'#C4531A','Almacén':'#2D5016','Panadería':'#B8860B','Verdulería':'#3B8C2D','Farmacia':'#1A5C6B','Ferretería':'#5C3D1A','Restaurante':'#8C1A1A','Cafetería':'#7B4F29','Sushi':'#1A5C6B','Heladería':'#E879A0','Boutique':'#8C2D5C','Deli':'#3B8C2D','Orgánicos':'#2D8C3B','Florería':'#D4559A','Vinos':'#7B1F8C','Otro':'#4A3B8C'};
+  const biz = { id:bizId, ownerId:uid_, name:bizname, category:cat, barrio, description:desc, address:dir, phone:tel, rut, hours:horario, delivery, radius, status:'pending', emoji:emojis[cat]||'🏪', color:colors[cat]||'#4A3B8C', rating:0, reviewCount:0 };
+  const businesses = DB.get('businesses') || [];
+  businesses.push(biz);
+  await fsSetBusinesses(businesses);
+
+  setUser(u);
+  teamMembers = [];
+  toast('¡Registro enviado! El admin revisará tu negocio en 24 hs.');
+  render('vendor_dashboard');
+}
+
+/* ══════════════════════════════════════════
+   BUYER: HOME
+══════════════════════════════════════════ */
+function renderHome() {
+  const businesses = (DB.get('businesses')||[]).filter(b=>b.status==='active');
+  const barrioList = ['Todos', 'Punta Carretas', 'Pocitos', 'Carrasco'];
+  const filtered = businesses.filter(b => {
+    const matchBarrio = activeBarrio==='Todos' || b.barrio===activeBarrio;
+    const matchCat = activeCat==='Todos' || b.category===activeCat;
+    const matchQ = !searchQ || b.name.toLowerCase().includes(searchQ.toLowerCase()) || b.category.toLowerCase().includes(searchQ.toLowerCase()) || (b.barrio||'').toLowerCase().includes(searchQ.toLowerCase());
+    return matchBarrio && matchCat && matchQ;
+  });
+
+  const catsForBarrio = activeBarrio === 'Todos'
+    ? ['Todos', ...new Set(businesses.map(b=>b.category))]
+    : ['Todos', ...(BARRIOS[activeBarrio]?.categories || []).filter(c => businesses.some(b=>b.barrio===activeBarrio && b.category===c))];
+
+  return shell('Inicio', `
+    <div class="hero">
+      <h2>Hola${currentUser?.name ? ', '+currentUser.name : ''} 👋</h2>
+      <p>Tres barrios, miles de opciones cerca de tu casa</p>
+    </div>
+
+    <div class="search-bar">
+      <span>🔍</span>
+      <input id="search-inp" placeholder="Buscar negocios, categorías, barrios..." value="${searchQ}" oninput="searchQ=this.value;reRenderHome()">
+    </div>
+
+    <div style="margin-bottom:0.75rem">
+      <div style="font-family:'Syne',sans-serif;font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--text2);margin-bottom:0.5rem">Barrio</div>
+      <div class="barrio-filter">
+        <button class="barrio-filter-btn all ${activeBarrio==='Todos'?'active':''}" onclick="activeBarrio='Todos';activeCat='Todos';reRenderHome()">Todos</button>
+        <button class="barrio-filter-btn pc ${activeBarrio==='Punta Carretas'?'active':''}" onclick="activeBarrio='Punta Carretas';activeCat='Todos';reRenderHome()">🏛️ Punta Carretas</button>
+        <button class="barrio-filter-btn po ${activeBarrio==='Pocitos'?'active':''}" onclick="activeBarrio='Pocitos';activeCat='Todos';reRenderHome()">🌊 Pocitos</button>
+        <button class="barrio-filter-btn ca ${activeBarrio==='Carrasco'?'active':''}" onclick="activeBarrio='Carrasco';activeCat='Todos';reRenderHome()">🌳 Carrasco</button>
+      </div>
+    </div>
+
+    <div class="cat-pills" id="cat-pills-container">
+      ${catsForBarrio.map(c=>`<div class="cat-pill${activeCat===c?' active':''}" onclick="activeCat='${c}';reRenderHome()">${c}</div>`).join('')}
+    </div>
+
+    <div class="card-grid card-grid-2" id="biz-grid">
+      ${renderBizCards(filtered)}
+    </div>
+  `, 'home');
+}
+
+function renderBizCards(filtered) {
+  if (!filtered.length) return `<div class="empty" style="grid-column:1/-1"><div class="emj">🔍</div><p>No encontramos negocios con esa búsqueda.</p></div>`;
+  return filtered.map(b => {
+    const bc = barrioClass(b.barrio);
+    const bInfo = BARRIOS[b.barrio];
+    return `<div class="biz-card" onclick="selectedBizId='${b.id}';render('detail')">
+      <div class="biz-thumb" style="background:${getBizColor(b)}">${b.emoji}</div>
+      <div class="biz-info">
+        <div class="biz-name">${b.name}</div>
+        <div class="biz-cat">${b.category}</div>
+        <div class="biz-meta">
+          ${b.reviewCount>0 ? stars(b.rating) : '<span style="color:var(--text3);font-size:0.8rem;">Sin reseñas</span>'}
+          <span>·</span>
+          <span>${b.delivery?'Delivery':'Retiro'}</span>
+          ${bc ? `<span class="barrio-pill barrio-${bc}">${bInfo?.icon||''} ${b.barrio}</span>` : ''}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function reRenderHome() {
+  const businesses = (DB.get('businesses')||[]).filter(b=>b.status==='active');
+  const filtered = businesses.filter(b => {
+    const matchBarrio = activeBarrio==='Todos' || b.barrio===activeBarrio;
+    const matchCat = activeCat==='Todos' || b.category===activeCat;
+    const matchQ = !searchQ || b.name.toLowerCase().includes(searchQ.toLowerCase()) || b.category.toLowerCase().includes(searchQ.toLowerCase()) || (b.barrio||'').toLowerCase().includes(searchQ.toLowerCase());
+    return matchBarrio && matchCat && matchQ;
+  });
+
+  const catsForBarrio = activeBarrio === 'Todos'
+    ? ['Todos', ...new Set(businesses.map(b=>b.category))]
+    : ['Todos', ...(BARRIOS[activeBarrio]?.categories || []).filter(c => businesses.some(b=>b.barrio===activeBarrio && b.category===c))];
+
+  const pillsContainer = document.getElementById('cat-pills-container');
+  if (pillsContainer) pillsContainer.innerHTML = catsForBarrio.map(c=>`<div class="cat-pill${activeCat===c?' active':''}" onclick="activeCat='${c}';reRenderHome()">${c}</div>`).join('');
+
+  const grid = document.getElementById('biz-grid');
+  if (grid) grid.innerHTML = renderBizCards(filtered);
+
+  document.querySelectorAll('.barrio-filter-btn').forEach(btn => {
+    const isCur = btn.textContent.trim().includes(activeBarrio) || (activeBarrio==='Todos' && btn.textContent.trim()==='Todos');
+    btn.classList.toggle('active', isCur);
+  });
+}
+
+/* ══════════════════════════════════════════
+   BUYER: DETAIL
+══════════════════════════════════════════ */
+function renderDetail() {
+  const biz = (DB.get('businesses')||[]).find(b=>b.id===selectedBizId);
+  if (!biz) return renderHome();
+  const products = (DB.get('products')||[]).filter(p=>p.bizId===selectedBizId && p.available);
+  const reviews = (DB.get('reviews')||[]).filter(r=>r.bizId===selectedBizId);
+  const cartItems = cart[selectedBizId] || {};
+  const cartTotal = Object.entries(cartItems).reduce((s,[pid,qty])=>{ const p=products.find(p=>p.id===pid); return s+(p?p.price*qty:0); },0);
+  const cartCount = Object.values(cartItems).reduce((s,q)=>s+q,0);
+  const orders = DB.get('orders')||[];
+  const myOrders = orders.filter(o=>o.buyerId===currentUser?.id && o.bizId===selectedBizId && o.status==='delivered');
+  const canReview = currentUser?.role==='buyer' && myOrders.length>0;
+  const myReview = reviews.find(r=>r.userId===currentUser?.id);
+  const bc = barrioClass(biz.barrio);
+
+  return shell(biz.name, `
+    <div style="display:grid;grid-template-columns:1fr 300px;gap:1.5rem;align-items:start;">
+      <div>
+        <div style="background:${getBizColor(biz)};border-radius:var(--radius);padding:2rem;margin-bottom:1.25rem;text-align:center;">
+          <div style="font-size:3.5rem">${biz.emoji}</div>
+          <h2 style="font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;color:#fff;margin-top:0.5rem">${biz.name}</h2>
+          <div style="color:rgba(255,255,255,0.8);font-size:0.88rem;margin-top:0.3rem">${biz.category}</div>
+          ${bc ? `<div style="margin-top:0.5rem"><span class="barrio-pill barrio-${bc}" style="font-size:0.8rem;">${BARRIOS[biz.barrio]?.icon||''} ${biz.barrio}</span></div>` : ''}
+        </div>
+        <div class="card mb-2">
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;text-align:center;font-size:0.85rem;">
+            <div><div style="font-size:1.1rem">📍</div><div style="color:var(--text2);margin-top:0.2rem">${biz.address}</div></div>
+            <div><div style="font-size:1.1rem">⏰</div><div style="color:var(--text2);margin-top:0.2rem">${biz.hours||'—'}</div></div>
+            <div><div style="font-size:1.1rem">📞</div><div style="color:var(--text2);margin-top:0.2rem">${biz.phone}</div></div>
+          </div>
+          <div style="margin-top:1rem;padding-top:1rem;border-top:1px solid var(--border);font-size:0.88rem;color:var(--text2)">${biz.description}</div>
+        </div>
+
+        <div class="section-title">Menú</div>
+        ${products.length ? `<div class="product-list mb-3">
+          ${products.map(p=>`
+            <div class="product-item">
+              <div>
+                <div class="product-name">${p.name}</div>
+                ${p.desc?`<div class="product-desc">${p.desc}</div>`:''}
+              </div>
+              <div style="display:flex;align-items:center;gap:0.75rem">
+                <div class="product-price">${fmtMoney(p.price)}</div>
+                ${currentUser?.role==='buyer'?`
+                  <div style="display:flex;align-items:center;gap:0.4rem">
+                    ${(cartItems[p.id]||0)>0?`
+                      <button class="add-btn" style="background:var(--surface2);color:var(--text);font-size:1rem" onclick="updateCart('${p.id}','${selectedBizId}',-1)">−</button>
+                      <span style="font-weight:600;min-width:16px;text-align:center">${cartItems[p.id]}</span>
+                    `:''}
+                    <button class="add-btn" onclick="updateCart('${p.id}','${selectedBizId}',1)">+</button>
+                  </div>
+                `:''}
+              </div>
+            </div>
+          `).join('')}
+        </div>` : `<div class="empty"><div class="emj">📭</div><p>Este negocio aún no cargó productos.</p></div>`}
+
+        <div class="section-title">Reseñas <span style="font-size:0.85rem;font-weight:400;color:var(--text2)">(${reviews.length})</span></div>
+        ${biz.reviewCount>0 ? `<div class="card mb-2" style="display:flex;align-items:center;gap:1rem">
+          <div style="font-family:'Syne',sans-serif;font-size:2.5rem;font-weight:800">${biz.rating.toFixed(1)}</div>
+          <div>${stars(biz.rating)}<div style="font-size:0.82rem;color:var(--text2);margin-top:0.2rem">${biz.reviewCount} reseñas</div></div>
+        </div>` : ''}
+
+        ${canReview && !myReview ? `
+          <div class="card mb-2">
+            <div class="section-title" style="font-size:1rem">Dejá tu reseña</div>
+            <div class="field"><label>Calificación</label>${stars(pickedStar, true)}</div>
+            <div class="field"><label>Tu comentario</label><textarea id="rev-comment" placeholder="¿Qué te pareció?"></textarea></div>
+            <div class="field"><label>¿Qué pediste?</label><input id="rev-dish" placeholder="Ej: Milanesa napolitana"></div>
+            <div class="field"><label>¿Lo recomendarías?</label>
+              <div style="display:flex;gap:0.5rem">
+                <button class="btn btn-sm" id="rec-si" onclick="document.getElementById('rec-si').style.background='var(--accent)';document.getElementById('rec-si').style.color='#fff';document.getElementById('rec-no').style.background='';document.getElementById('rec-no').style.color='';window._recommends=true" style="flex:1">Sí</button>
+                <button class="btn btn-secondary btn-sm" id="rec-no" onclick="document.getElementById('rec-no').style.background='var(--danger-light)';document.getElementById('rec-no').style.color='var(--danger)';document.getElementById('rec-si').style.background='';document.getElementById('rec-si').style.color='';window._recommends=false" style="flex:1">No</button>
+              </div>
+            </div>
+            <button class="btn btn-primary" onclick="submitReview('${selectedBizId}')">Publicar reseña</button>
+          </div>
+        ` : myReview ? `<div class="note">Ya dejaste una reseña para este negocio ✓</div>` : currentUser?.role==='buyer' ? `<div class="note">Solo podés reseñar negocios donde hayas hecho pedidos.</div>` : ''}
+
+        <div class="card">
+          ${reviews.length ? reviews.map(r=>`
+            <div class="review-item">
+              <div class="review-author">
+                <div class="review-avatar">${initials(r.userName)}</div>
+                <div class="review-name">${r.userName}</div>
+                <div class="review-stars" style="margin-left:auto">${'★'.repeat(r.stars)}${'☆'.repeat(5-r.stars)}</div>
+              </div>
+              ${r.dish?`<div style="font-size:0.78rem;color:var(--accent);margin-bottom:0.3rem">Pidió: ${r.dish}</div>`:''}
+              <div class="review-text">${r.comment}</div>
+              <div class="review-date">${fmtDate(r.date)}${r.recommends?' · Lo recomienda ✓':''}</div>
+            </div>
+          `).join('') : `<div class="empty"><div class="emj">💬</div><p>Todavía no hay reseñas. ¡Sé el primero!</p></div>`}
+        </div>
+      </div>
+
+      <div>
+        <div class="cart-panel">
+          <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;margin-bottom:1rem">🛒 Tu pedido</div>
+          ${cartCount>0 ? `
+            ${Object.entries(cartItems).filter(([,q])=>q>0).map(([pid,qty])=>{
+              const p = products.find(p=>p.id===pid);
+              return p?`<div style="display:flex;justify-content:space-between;font-size:0.88rem;margin-bottom:0.5rem">
+                <span>${p.name} x${qty}</span>
+                <span style="font-weight:500">${fmtMoney(p.price*qty)}</span>
+              </div>`:'';}
+            ).join('')}
+            <div style="border-top:1.5px solid var(--border);margin:0.75rem 0;padding-top:0.75rem;display:flex;justify-content:space-between;font-family:'Syne',sans-serif;font-weight:700">
+              <span>Total</span><span>${fmtMoney(cartTotal)}</span>
+            </div>
+            <div style="font-size:0.75rem;color:var(--text2);margin-bottom:0.75rem">Comisión plataforma 15% incluida</div>
+            <button class="btn btn-primary" onclick="placeOrder('${selectedBizId}')">💳 Ir a pagar</button>
+            <button class="btn btn-secondary mt-1" onclick="cart['${selectedBizId}']={};render('detail')">Vaciar carrito</button>
+          ` : `<div class="empty" style="padding:1.5rem 0"><div class="emj">🛒</div><p>Agregá productos del menú</p></div>`}
+        </div>
+      </div>
+    </div>
+  `, 'home');
+}
+
+function updateCart(pid, bizId, delta) {
+  if (!cart[bizId]) cart[bizId] = {};
+  cart[bizId][pid] = Math.max(0, (cart[bizId][pid]||0) + delta);
+  render('detail');
+}
+
+function submitReview(bizId) {
+  const comment = document.getElementById('rev-comment').value.trim();
+  const dish = document.getElementById('rev-dish').value.trim();
+  if (!pickedStar) { toast('Elegí una calificación'); return; }
+  if (!comment) { toast('Escribí un comentario'); return; }
+  const reviews = DB.get('reviews')||[];
+  const r = { id:rid(), bizId, userId:currentUser.id, userName:currentUser.name+(currentUser.apellido?' '+currentUser.apellido.split(' ')[0]:''), stars:pickedStar, comment, dish, recommends:window._recommends!==false, date:new Date().toISOString().split('T')[0] };
+  reviews.push(r);
+  fsSetReviews(reviews);
+  const businesses = DB.get('businesses')||[];
+  const biz = businesses.find(b=>b.id===bizId);
+  if (biz) {
+    const bizRevs = reviews.filter(rv=>rv.bizId===bizId);
+    biz.rating = bizRevs.reduce((s,rv)=>s+rv.stars,0)/bizRevs.length;
+    biz.reviewCount = bizRevs.length;
+    fsSetBusinesses(businesses);
+  }
+  pickedStar = 0;
+  toast('¡Reseña publicada!');
+  render('detail');
+}
+
+/* ══════════════════════════════════════════
+   PAYMENT SYSTEM
+══════════════════════════════════════════ */
+function placeOrder(bizId) {
+  const products = DB.get('products')||[];
+  const cartItems = cart[bizId]||{};
+  const items = Object.entries(cartItems).filter(([,q])=>q>0).map(([pid,qty])=>{
+    const p = products.find(p=>p.id===pid);
+    return p ? {pid, name:p.name, price:p.price, qty} : null;
+  }).filter(Boolean);
+  if (!items.length) { toast('Agregá productos primero'); return; }
+  const total = items.reduce((s,i)=>s+i.price*i.qty,0);
+  const biz = (DB.get('businesses')||[]).find(b=>b.id===bizId);
+  openPaymentModal(bizId, biz, items, total);
+}
+
+function openPaymentModal(bizId, biz, items, total) {
+  const commission = Math.round(total * 0.15);
+  const vendorAmount = total - commission;
+  const existing = document.getElementById('pay-modal-bg');
+  if (existing) existing.remove();
+  const modal = document.createElement('div');
+  modal.className = 'modal-bg'; modal.id = 'pay-modal-bg';
+  window._payData = { bizId, biz, items, total, commission, vendorAmount };
+
+  modal.innerHTML = `<div class="modal" style="max-width:500px">
+    <button class="modal-close" id="pay-close-btn" onclick="document.getElementById('pay-modal-bg').remove();if(_mpBrickController){try{_mpBrickController.unmount();}catch(e){}}_mpBrickController=null;">✕</button>
+
+    <!-- Step 1: Dirección -->
+    <div class="pay-step active" id="pay-step-1">
+      <div class="modal-title">📍 Dirección de entrega</div>
+      <div style="font-size:0.85rem;color:var(--text2);margin-bottom:1.25rem">Completá dónde querés recibir tu pedido de <strong>${biz.name}</strong></div>
+      <div class="field"><label>Calle y número</label><input id="pay-street" placeholder="Ej: Bvar España 2341" autocomplete="street-address"></div>
+      <div class="field-row">
+        <div class="field"><label>Nº puerta / Depto</label><input id="pay-door" placeholder="Ej: 302"></div>
+        <div class="field"><label>Piso <span style="font-weight:400;color:var(--text3)">(opcional)</span></label><input id="pay-floor" placeholder="Ej: 3"></div>
+      </div>
+      <div class="field"><label>Observaciones para el repartidor</label><textarea id="pay-obs" placeholder="Ej: Timbre roto, llamar al cel." style="min-height:60px"></textarea></div>
+      <button class="btn btn-primary" onclick="payStep1Next()">Continuar →</button>
+    </div>
+
+    <!-- Step 2: MercadoPago Brick -->
+    <div class="pay-step" id="pay-step-2">
+      <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:1.25rem">
+        <button onclick="closePayStep2()" style="background:none;border:none;cursor:pointer;color:var(--accent);font-size:0.9rem">← Volver</button>
+        <div class="modal-title" style="margin:0">💳 Datos de pago</div>
+      </div>
+      <div class="pay-summary" style="margin-bottom:1.25rem">
+        <div class="pay-summary-row"><span>Subtotal</span><span>${fmtMoney(total)}</span></div>
+        <div class="pay-summary-row commission"><span>Comisión plataforma (15%)</span><span>− ${fmtMoney(commission)}</span></div>
+        <div class="pay-summary-row vendor-part"><span>Recibe ${biz.name}</span><span>${fmtMoney(vendorAmount)}</span></div>
+        <div class="pay-summary-row total"><span>Total a cobrar</span><span>${fmtMoney(total)}</span></div>
+      </div>
+      <div id="mp-brick-container"></div>
+    </div>
+
+    <!-- Step 3: Procesando -->
+    <div class="pay-step" id="pay-step-3">
+      <div class="processing-overlay">
+        <div class="processing-spinner"></div>
+        <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:1.1rem;margin-bottom:0.4rem" id="pay-proc-title">Procesando pago...</div>
+        <div style="font-size:0.85rem;color:var(--text2)" id="pay-proc-sub">Validando tarjeta</div>
+      </div>
+    </div>
+
+    <!-- Step 4: Éxito -->
+    <div class="pay-step" id="pay-step-4">
+      <div class="processing-overlay">
+        <div class="success-icon">🎉</div>
+        <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:1.3rem;margin-bottom:0.4rem">¡Pedido confirmado!</div>
+        <div style="font-size:0.88rem;color:var(--text2);margin-bottom:1.25rem" id="pay-success-msg"></div>
+        <div class="pay-summary" style="text-align:left;margin-bottom:1.25rem">
+          <div class="pay-summary-row commission"><span>✅ Comisión → Barrio</span><span id="ps-comm"></span></div>
+          <div class="pay-summary-row vendor-part"><span>✅ Pago → ${biz.name}</span><span id="ps-vendor"></span></div>
+          <div class="pay-summary-row total"><span>Total cobrado</span><span id="ps-total"></span></div>
+        </div>
+        <button class="btn btn-primary" onclick="document.getElementById('pay-modal-bg').remove();render('orders')">Ver seguimiento del pedido</button>
+      </div>
+    </div>
+  </div>`;
+  document.body.appendChild(modal);
+}
+
+/* ══════════════════════════════════════════
+   MERCADOPAGO — CONFIGURACIÓN
+   Reemplazá MP_PUBLIC_KEY con tu Public Key real.
+   Sandbox:    TEST-xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
+   Producción: APP-xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
+   La encontrás en: mercadopago.com.uy/developers/panel/credentials
+   El Access Token va SOLO en tu backend (.env), NUNCA acá.
+══════════════════════════════════════════ */
+const MP_PUBLIC_KEY = 'TEST-xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx';
+
+let _mpBrickController = null;
+
+function goPayStep(n) {
+  document.querySelectorAll('.pay-step').forEach(s => s.classList.remove('active'));
+  document.getElementById('pay-step-' + n).classList.add('active');
+  const cb = document.getElementById('pay-close-btn');
+  if (cb) cb.style.display = (n === 3) ? 'none' : '';
+  if (n === 2) mountMPBrick();
+}
+
+function payStep1Next() {
+  const street = document.getElementById('pay-street').value.trim();
+  const door   = document.getElementById('pay-door').value.trim();
+  if (!street) { toast('Ingresá la calle y número'); return; }
+  if (!door)   { toast('Ingresá el número de puerta o departamento'); return; }
+  window._payData.deliveryAddress = {
+    street, door,
+    floor: document.getElementById('pay-floor').value.trim(),
+    obs:   document.getElementById('pay-obs').value.trim()
+  };
+  goPayStep(2);
+}
+
+async function mountMPBrick() {
+  // Destruir instancia previa si existiera
+  if (_mpBrickController) {
+    try { _mpBrickController.unmount(); } catch (e) {}
+    _mpBrickController = null;
+  }
+  const container = document.getElementById('mp-brick-container');
+  if (container) container.innerHTML = '';
+
+  const d  = window._payData;
+  const mp = new MercadoPago(MP_PUBLIC_KEY, { locale: 'es-UY' });
+
+  _mpBrickController = await mp.bricks().create('cardPayment', 'mp-brick-container', {
+    initialization: {
+      amount: d.total / 100,           // Monto en pesos UYU con decimales (ej: 89000 centavos → 890.00)
+      payer:  { email: currentUser.email }
+    },
+    customization: {
+      paymentMethods: {
+        creditCard:      'all',
+        debitCard:       'all',
+        maxInstallments: 1
+      }
+    },
+    callbacks: {
+      onReady: () => {},
+
+      onSubmit: async (formData) => {
+        // Bloquear el Brick mientras se procesa
+        document.querySelectorAll('.pay-step').forEach(s => s.classList.remove('active'));
+        document.getElementById('pay-step-3').classList.add('active');
+        document.getElementById('pay-close-btn').style.display = 'none';
+        document.getElementById('pay-proc-title').textContent = 'Procesando pago...';
+        document.getElementById('pay-proc-sub').textContent   = 'Conectando con MercadoPago';
+
+        try {
+          // Llamada al backend real para procesar el pago con el token de MP
+          const res = await fetch('/api/process-payment', {
+            method:  'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              token:              formData.token,
+              issuer_id:          formData.issuer_id,
+              payment_method_id:  formData.payment_method_id,
+              transaction_amount: formData.transaction_amount,
+              installments:       formData.installments,
+              payer:              formData.payer,
+              bizId:              d.bizId,
+              marketplace_fee:    d.commission / 100   // split 15% → cuenta BarrioApp
+            })
+          });
+
+          const result = await res.json();
+
+          if (result.status === 'approved') {
+            finishPayment(formData);
+          } else if (result.status === 'in_process' || result.status === 'pending') {
+            // Pago en revisión (ej: transferencia bancaria)
+            cart[d.bizId] = {};
+            document.querySelectorAll('.pay-step').forEach(s => s.classList.remove('active'));
+            document.getElementById('pay-step-4').classList.add('active');
+            document.getElementById('ps-comm').textContent   = fmtMoney(d.commission);
+            document.getElementById('ps-vendor').textContent = fmtMoney(d.vendorAmount);
+            document.getElementById('ps-total').textContent  = fmtMoney(d.total);
+            document.getElementById('pay-success-msg').textContent =
+              'Tu pago está siendo procesado por MercadoPago. Te notificamos por email cuando se confirme.';
+          } else {
+            throw new Error(result.status_detail || 'Pago rechazado por el banco');
+          }
+
+        } catch (err) {
+          // Volver al Brick con el error
+          document.getElementById('pay-close-btn').style.display = '';
+          document.querySelectorAll('.pay-step').forEach(s => s.classList.remove('active'));
+          document.getElementById('pay-step-2').classList.add('active');
+          toast('❌ ' + (err.message || 'Error procesando el pago. Intentá de nuevo.'));
+        }
+      },
+
+      onError: (err) => {
+        console.error('MercadoPago Brick error:', err);
+      }
+    }
+  });
+}
+
+function finishPayment(formData) {
+  const d = window._payData;
+  const orders = DB.get('orders') || [];
+  const newOrder = {
+    id: oid(), bizId: d.bizId, bizName: d.biz.name,
+    buyerId:   currentUser.id,
+    buyerName: currentUser.name + (currentUser.apellido ? ' ' + currentUser.apellido : ''),
+    items: d.items, total: d.total, commission: d.commission, vendorAmount: d.vendorAmount,
+    deliveryAddress: d.deliveryAddress,
+    paymentCard: {
+      last4: String(formData?.token || '').slice(-4),
+      brand: formData?.payment_method_id || 'mercadopago'
+    },
+    commissionPaid: true, status: 'pending',
+    statusHistory: [{ status: 'pending', ts: new Date().toISOString(), label: 'Pedido recibido' }],
+    createdAt: new Date().toISOString()
+  };
+  orders.push(newOrder);
+  fsSetOrders(orders);
+  cart[d.bizId] = {};
+
+  const biz = (DB.get('businesses') || []).find(b => b.id === d.bizId);
+  if (biz) {
+    pushNotif(biz.ownerId, '🛒', '¡Nuevo pedido!',
+      `${currentUser.name} pidió ${d.items.map(i => i.name).join(', ')} — ${fmtMoney(d.total)}`, 'vendor_orders');
+    const users = DB.get('users') || [];
+    users.filter(u => u.bizId === biz.id && u.id !== biz.ownerId).forEach(tm => {
+      pushNotif(tm.id, '🛒', '¡Nuevo pedido!',
+        `${currentUser.name} — ${fmtMoney(d.total)}`,
+        tm.role === 'delivery' ? 'delivery_orders' : 'vendor_orders');
+    });
+  }
+
+  document.querySelectorAll('.pay-step').forEach(s => s.classList.remove('active'));
+  document.getElementById('pay-step-4').classList.add('active');
+  document.getElementById('ps-comm').textContent   = fmtMoney(d.commission);
+  document.getElementById('ps-vendor').textContent = fmtMoney(d.vendorAmount);
+  document.getElementById('ps-total').textContent  = fmtMoney(d.total);
+  const addr = d.deliveryAddress;
+  document.getElementById('pay-success-msg').textContent =
+    `Tu pedido llegará a ${addr.street} ${addr.door}${addr.floor ? ' piso ' + addr.floor : ''}. El local ya lo está preparando 🍳`;
+}
+
+/* ══════════════════════════════════════════
+   BUYER: ORDERS + TRACKING
+══════════════════════════════════════════ */
+// Live-update interval for buyer tracking maps
+let _trackingPollInterval = null;
+
+function startTrackingPoll() {
+  if (_trackingPollInterval) clearInterval(_trackingPollInterval);
+  _trackingPollInterval = setInterval(() => {
+    const orders = (DB.get('orders')||[]).filter(o=>o.buyerId===currentUser?.id && o.status==='delivering');
+    orders.forEach(o => {
+      const loc = o.deliveryLocation;
+      if (!loc) return;
+      const mapId = 'dmap-' + o.id;
+      const etaEl = document.getElementById(mapId + '-eta');
+      const barEl = document.getElementById(mapId + '-bar');
+      const coordsEl = document.getElementById(mapId + '-coords');
+      if (etaEl) etaEl.textContent = (loc.etaMins ?? '?') + ' min';
+      if (barEl) barEl.style.width = (loc.progress ?? 0) + '%';
+      if (coordsEl) coordsEl.textContent = loc.simulated
+        ? `📍 ${loc.lat.toFixed(4)}, ${loc.lng.toFixed(4)}`
+        : `📍 ${loc.lat.toFixed(4)}, ${loc.lng.toFixed(4)}`;
+    });
+    // If a delivering order is now delivered, refresh the whole page
+    const prev = window._lastDeliveringIds || [];
+    const nowDelivering = orders.map(o=>o.id);
+    if (prev.some(id => !nowDelivering.includes(id))) {
+      clearInterval(_trackingPollInterval);
+      _trackingPollInterval = null;
+      render('orders');
+    }
+    window._lastDeliveringIds = nowDelivering;
+  }, 3000);
+}
+
+function renderOrders() {
+  const orders = (DB.get('orders')||[]).filter(o=>o.buyerId===currentUser.id).reverse();
+  const trackingSteps = [
+    {key:'pending',icon:'🧾',label:'Pedido recibido'},
+    {key:'ready',icon:'✅',label:'Listo'},
+    {key:'delivering',icon:'🛵',label:'En camino'},
+    {key:'delivered',icon:'🏠',label:'Entregado'},
+  ];
+
+  function trackBar(o) {
+    const flow = ['pending','ready','delivering','delivered'];
+    const cur = flow.indexOf(o.status);
+    if (o.status==='cancelled') return `<div style="font-size:0.82rem;color:var(--danger)">❌ Pedido cancelado</div>`;
+    return `<div style="display:flex;align-items:center;margin:0.75rem 0 0.5rem">
+      ${trackingSteps.map((s,i)=>{
+        const done=i<=cur; const active=i===cur;
+        return `<div style="flex:1;display:flex;flex-direction:column;align-items:center;position:relative">
+          ${i>0?`<div style="position:absolute;top:14px;right:50%;width:100%;height:3px;background:${i<=cur?'var(--accent)':'var(--border)'};z-index:0"></div>`:''}
+          <div style="width:28px;height:28px;border-radius:50%;background:${active?'var(--accent)':done?'var(--accent-light)':'var(--border)'};border:2px solid ${done?'var(--accent)':'var(--border)'};display:flex;align-items:center;justify-content:center;font-size:0.75rem;z-index:1;position:relative;${active?'box-shadow:0 0 0 4px var(--accent-light)':''}">${done?'✓':''}</div>
+          <div style="font-size:0.65rem;color:${done?'var(--accent)':'var(--text3)'};margin-top:0.3rem;text-align:center;line-height:1.2">${s.label}</div>
+        </div>`;
+      }).join('')}
+    </div>
+    <div style="font-size:0.8rem;font-weight:600;color:var(--accent)">${{pending:'En preparación 🍳',ready:'Listo para retiro ✅',delivering:'En camino 🛵',delivered:'Entregado ✓'}[o.status]||o.status}</div>`;
+  }
+
+  function deliveryMap(o) {
+    if (o.status !== 'delivering') return '';
+    const loc = o.deliveryLocation;
+    const mapId = 'dmap-' + o.id;
+    const assignedName = o.deliveryAssigned ? `Repartidor: <strong>${o.deliveryAssigned}</strong>` : 'Repartidor en camino';
+    const etaMins = loc?.etaMins ?? 12;
+    const progress = loc?.progress ?? 0;
+    const coords = loc ? `${loc.lat.toFixed(4)}, ${loc.lng.toFixed(4)}` : 'Iniciando...';
+    return `<div class="map-container" style="margin-top:0.75rem" id="${mapId}">
+      <div class="map-grid"></div>
+      <div class="map-content">
+        <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:0.9rem;margin-bottom:0.75rem;display:flex;align-items:center;justify-content:space-between">
+          <div style="display:flex;align-items:center;gap:0.5rem">
+            <span style="width:8px;height:8px;border-radius:50%;background:var(--accent2);animation:deliveryPulse 1.5s infinite;display:inline-block"></span>
+            Seguimiento en vivo
+          </div>
+          <span style="background:var(--accent2);color:#fff;font-size:0.65rem;padding:0.15rem 0.5rem;border-radius:999px;font-family:'DM Sans',sans-serif;font-weight:600">🔴 LIVE</span>
+        </div>
+        <div style="font-size:0.82rem;color:rgba(0,0,0,0.5);margin-bottom:0.75rem">${assignedName}</div>
+        <div style="text-align:center;margin:0.75rem 0">
+          <div class="map-vehicle" style="font-size:2.5rem">🛵</div>
+        </div>
+        <div class="eta-bar">
+          <div>
+            <div style="font-size:0.65rem;color:var(--text2);text-transform:uppercase;letter-spacing:0.05em">ETA</div>
+            <div class="eta-time" id="${mapId}-eta">${etaMins} min</div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:0.65rem;color:var(--text2)">Llegando a</div>
+            <div style="font-size:0.82rem;font-weight:500">${o.deliveryAddress?.street||'tu dirección'} ${o.deliveryAddress?.door||''}</div>
+          </div>
+        </div>
+        <div class="delivery-progress" style="margin-top:0.75rem">
+          <div style="display:flex;justify-content:space-between;font-size:0.72rem;color:var(--text2);margin-bottom:0.35rem">
+            <span>Negocio</span><span>Tu puerta</span>
+          </div>
+          <div class="delivery-progress-bar">
+            <div class="delivery-progress-fill" id="${mapId}-bar" style="width:${progress}%"></div>
+          </div>
+        </div>
+        <div style="font-size:0.68rem;color:var(--text3);margin-top:0.5rem;text-align:center" id="${mapId}-coords">📍 ${coords}</div>
+      </div>
+    </div>`;
+  }
+
+  // Start live polling if there's any delivering order
+  const deliveringOrders = orders.filter(o=>o.status==='delivering');
+  if (deliveringOrders.length) {
+    window._lastDeliveringIds = deliveringOrders.map(o=>o.id);
+    setTimeout(startTrackingPoll, 500);
+  } else {
+    if (_trackingPollInterval) { clearInterval(_trackingPollInterval); _trackingPollInterval = null; }
+  }
+
+  return shell('Mis pedidos', `
+    ${orders.length ? orders.map(o=>`
+      <div class="card mb-2">
+        <div class="flex items-center justify-between mb-1">
+          <div style="font-family:'Syne',sans-serif;font-weight:700">${o.bizName}</div>
+          <span style="font-size:0.75rem;color:var(--text2)">${o.paymentCard?`${o.paymentCard.brand} ****${o.paymentCard.last4}`:''}</span>
+        </div>
+        <div style="font-size:0.85rem;color:var(--text2);margin-bottom:0.5rem">${o.items.map(i=>`${i.name} x${i.qty}`).join(' · ')}</div>
+        ${o.deliveryAddress?`<div style="font-size:0.78rem;color:var(--text2);margin-bottom:0.25rem">📍 ${o.deliveryAddress.street} ${o.deliveryAddress.door}${o.deliveryAddress.floor?' · Piso '+o.deliveryAddress.floor:''}${o.deliveryAddress.obs?' · '+o.deliveryAddress.obs:''}</div>`:''}
+        ${trackBar(o)}
+        ${deliveryMap(o)}
+        <div class="flex justify-between mt-1" style="font-size:0.85rem;border-top:1px solid var(--border);padding-top:0.5rem">
+          <span style="color:var(--text2)">${fmtDate(o.createdAt)}</span>
+          <span style="font-family:'Syne',sans-serif;font-weight:700">${fmtMoney(o.total)}</span>
+        </div>
+        ${o.status==='delivered'?`<button class="btn btn-secondary btn-sm mt-1" onclick="selectedBizId='${o.bizId}';render('detail')">⭐ Dejar reseña</button>`:''}
+      </div>
+    `).join('') : `<div class="empty"><div class="emj">📦</div><p>Todavía no hiciste ningún pedido.<br>¡Explorá los negocios del barrio!</p></div>`}
+  `, 'orders');
+}
+
+/* ══════════════════════════════════════════
+   BUYER: PROFILE
+══════════════════════════════════════════ */
+function renderProfile() {
+  const u = currentUser;
+  return shell('Mi perfil', `
+    <div style="max-width:560px">
+      <div class="card mb-2" style="display:flex;align-items:center;gap:1rem">
+        <div class="avatar" style="width:56px;height:56px;font-size:1.2rem">${initials(u.name)}</div>
+        <div>
+          <div style="font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:700">${u.name} ${u.apellido||''}</div>
+          <div style="font-size:0.88rem;color:var(--text2)">${u.email}</div>
+          <span class="badge badge-green mt-1">${{buyer:'Comprador',vendor:'Vendedor',admin:'Admin',delivery:'Delivery'}[u.role]||u.role}</span>
+        </div>
+      </div>
+      <div class="card mb-2">
+        <div class="section-title">Cambiar contraseña</div>
+        <div class="field"><label>Contraseña actual</label><input type="password" id="p-old" placeholder="••••••••"></div>
+        <div class="field"><label>Nueva contraseña</label><input type="password" id="p-new" placeholder="••••••••"></div>
+        <button class="btn btn-primary" onclick="changePass()">Actualizar contraseña</button>
+      </div>
+      ${u.role==='vendor' ? `
+      <div class="card mb-2">
+        <div class="section-title">💳 Tarjeta para recibir pagos</div>
+        <div class="section-sub">Acá te llega el 85% de cada pedido automáticamente</div>
+        ${u.payoutCard ? `
+          <div class="vendor-card-preview">
+            <div class="vendor-card-number">**** **** **** ${u.payoutCard.number.slice(-4)}</div>
+            <div class="vendor-card-meta"><span>${u.payoutCard.name||'Titular'}</span><span>Vence: ${u.payoutCard.exp}</span></div>
+          </div>
+        ` : `<div class="note" style="background:var(--danger-light);border-color:#f5c6c2;color:var(--danger)">⚠️ No tenés tarjeta registrada.</div>`}
+        <button class="btn btn-secondary btn-sm" onclick="showEditPayoutCard()">✏️ ${u.payoutCard?'Cambiar tarjeta':'Agregar tarjeta'}</button>
+      </div>
+      ` : ''}
+      <div class="card"><button class="btn btn-danger fw" onclick="logout()">Cerrar sesión</button></div>
+    </div>
+  `, 'profile');
+}
+
+function changePass() {
+  const oldP = document.getElementById('p-old').value;
+  const newP = document.getElementById('p-new').value;
+  if (!oldP||!newP) { toast('Completá los campos'); return; }
+  if (newP.length < 6) { toast('La nueva contraseña debe tener al menos 6 caracteres'); return; }
+  const users = DB.get('users')||[];
+  const u = users.find(u=>u.id===currentUser.id);
+  if (!u||u.password!==oldP) { toast('Contraseña actual incorrecta'); return; }
+  u.password = newP;
+  fsSetUsers(users);
+  setUser({...currentUser, password:newP});
+  toast('Contraseña actualizada ✓');
+}
+
+function showEditPayoutCard() {
+  const existing = document.getElementById('payout-modal-bg');
+  if (existing) existing.remove();
+  const u = currentUser;
+  const m = document.createElement('div');
+  m.className = 'modal-bg'; m.id = 'payout-modal-bg';
+  m.innerHTML = `<div class="modal" style="max-width:420px">
+    <button class="modal-close" onclick="document.getElementById('payout-modal-bg').remove()">✕</button>
+    <div class="modal-title">💳 Tarjeta para recibir pagos</div>
+    <div class="note" style="background:var(--accent-light);border-color:#b2d989;color:var(--accent)">El 85% de cada pedido se deposita automáticamente aquí. La tarjeta debe ser válida y tener saldo.</div>
+    <div class="error-banner" id="payout-err"></div>
+    <div class="field"><label>Número de tarjeta</label><input id="pc-num" placeholder="1234 5678 9012 3456" maxlength="19" oninput="fmtCardInput(this)" value="${u.payoutCard?u.payoutCard.number.replace(/(\d{4})/g,'$1 ').trim():''}"></div>
+    <div class="field"><label>Titular</label><input id="pc-name" placeholder="NOMBRE APELLIDO" style="text-transform:uppercase" value="${u.payoutCard?.name||''}"></div>
+    <div class="card-input-row">
+      <div class="field"><label>Vencimiento</label><input id="pc-exp" placeholder="MM/YY" maxlength="5" oninput="fmtExpInput(this)" value="${u.payoutCard?.exp||''}"></div>
+      <div class="field"><label>CVV</label><input id="pc-cvv" placeholder="123" maxlength="4" type="password" value="${u.payoutCard?.cvv||''}"></div>
+      <div></div>
+    </div>
+    <button class="btn btn-primary" onclick="savePayoutCard()">Guardar tarjeta</button>
+  </div>`;
+  document.body.appendChild(m);
+}
+
+function savePayoutCard() {
+  const num = document.getElementById('pc-num').value.replace(/\s/g,'');
+  const name = document.getElementById('pc-name').value.trim();
+  const exp = document.getElementById('pc-exp').value.trim();
+  const cvv = document.getElementById('pc-cvv').value.trim();
+  const errEl = document.getElementById('payout-err');
+  const errors = validateCard(num, exp, cvv, name);
+  if (errors.length > 0) { errEl.textContent='❌ '+errors.join(' · '); errEl.style.display='block'; return; }
+  if (!hasFunds(num)) { errEl.textContent='❌ La tarjeta no tiene saldo suficiente para verificación'; errEl.style.display='block'; return; }
+  const users = DB.get('users')||[];
+  const u = users.find(u=>u.id===currentUser.id);
+  const card = { number:num, name, exp, cvv };
+  u.payoutCard = card;
+  fsSetUsers(users);
+  setUser({...currentUser, payoutCard:card});
+  document.getElementById('payout-modal-bg').remove();
+  toast('Tarjeta guardada ✓');
+  render('profile');
+}
+
+/* ══════════════════════════════════════════
+   VENDOR PAGES
+══════════════════════════════════════════ */
+function getMyBiz() {
+  const u = currentUser;
+  if (u.bizId) return (DB.get('businesses')||[]).find(b=>b.id===u.bizId);
+  return (DB.get('businesses')||[]).find(b=>b.ownerId===u.id);
+}
+
+function renderVendorDashboard() {
+  const biz = getMyBiz();
+  const orders = biz ? (DB.get('orders')||[]).filter(o=>o.bizId===biz.id) : [];
+  const today = new Date().toDateString();
+  const todayOrders = orders.filter(o=>new Date(o.createdAt).toDateString()===today);
+  const totalRev = orders.filter(o=>o.status==='delivered').reduce((s,o)=>s+o.total,0);
+  const reviews = biz ? (DB.get('reviews')||[]).filter(r=>r.bizId===biz.id) : [];
+  const bc = biz ? barrioClass(biz.barrio) : '';
+
+  return shell('Panel del negocio', `
+    ${!biz ? `<div class="empty"><div class="emj">🏪</div><p>Tu negocio está siendo revisado por el admin.</p></div>` :
+    biz.status==='pending' ? `<div class="note" style="margin-bottom:1rem">⏳ Tu negocio está en revisión. El admin lo aprobará en las próximas 24 hs.</div>` :
+    biz.status==='rejected' ? `<div class="note" style="background:var(--danger-light);border-color:#f5c6c2;color:var(--danger);margin-bottom:1rem">❌ Tu negocio fue rechazado. Contactá al admin.</div>` : ''}
+    ${biz ? `
+    <div class="card-grid card-grid-3 mb-3">
+      <div class="card stat-card"><div class="stat-num">${todayOrders.length}</div><div class="stat-label">Pedidos hoy</div></div>
+      <div class="card stat-card"><div class="stat-num">${orders.length}</div><div class="stat-label">Total pedidos</div></div>
+      <div class="card stat-card"><div class="stat-num">${fmtMoney(totalRev)}</div><div class="stat-label">Facturación total</div></div>
+      <div class="card stat-card"><div class="stat-num">${fmtMoney(totalRev*0.85)}</div><div class="stat-label">Lo que recibís (85%)</div></div>
+      <div class="card stat-card"><div class="stat-num">${reviews.length}</div><div class="stat-label">Reseñas</div></div>
+      <div class="card stat-card"><div class="stat-num">${biz.reviewCount>0?biz.rating.toFixed(1):'—'}</div><div class="stat-label">Calificación promedio</div></div>
+    </div>
+    <div class="card mb-2">
+      <div class="section-title">Tu negocio</div>
+      <div class="flex items-center gap-2 mb-2">
+        <div style="background:${getBizColor(biz)};width:48px;height:48px;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;font-size:1.6rem">${biz.emoji}</div>
+        <div>
+          <div style="font-weight:600">${biz.name}</div>
+          <div style="font-size:0.85rem;color:var(--text2)">${biz.category} · ${biz.address}</div>
+          ${bc ? `<div style="margin-top:0.3rem"><span class="barrio-pill barrio-${bc}">${BARRIOS[biz.barrio]?.icon||''} ${biz.barrio}</span></div>` : ''}
+        </div>
+        <span class="badge ${biz.status==='active'?'badge-green':biz.status==='pending'?'badge-gold':'badge-red'}" style="margin-left:auto">${biz.status==='active'?'Activo':biz.status==='pending'?'En revisión':'Rechazado'}</span>
+      </div>
+      <button class="btn btn-secondary btn-sm" onclick="showEditBiz()" style="width:auto">Editar datos del negocio</button>
+    </div>
+    <div class="card">
+      <div class="section-title">Últimos pedidos</div>
+      ${orders.length ? `<div class="table-wrap"><table>
+        <tr><th>Fecha</th><th>Cliente</th><th>Items</th><th>Total</th><th>Estado</th><th>Acción</th></tr>
+        ${orders.slice(-5).reverse().map(o=>`
+          <tr>
+            <td style="color:var(--text2);white-space:nowrap">${fmtDate(o.createdAt)}</td>
+            <td>${o.buyerName}</td>
+            <td style="font-size:0.82rem;color:var(--text2)">${o.items.map(i=>i.name).join(', ')}</td>
+            <td style="font-weight:600">${fmtMoney(o.total)}</td>
+            <td><span class="badge ${o.status==='delivered'?'badge-gray':o.status==='pending'?'badge-gold':o.status==='ready'?'badge-green':o.status==='delivering'?'badge-orange':'badge-red'}">${{pending:'En preparación',ready:'Listo',delivering:'En camino',delivered:'Entregado',cancelled:'Cancelado'}[o.status]||o.status}</span></td>
+            <td>${!['delivered','cancelled'].includes(o.status)?`<button class="btn btn-sm btn-secondary" onclick="advanceOrder('${o.id}','vendor_dashboard')">→</button>`:'—'}</td>
+          </tr>
+        `).join('')}
+      </table></div>` : `<div class="empty"><div class="emj">📦</div><p>Aún no recibiste pedidos.</p></div>`}
+    </div>
+    ` : ''}
+  `, 'vendor_dashboard');
+}
+
+function showEditBiz() {
+  const biz = getMyBiz();
+  const m = document.createElement('div');
+  m.className = 'modal-bg'; m.id = 'edit-biz-modal';
+  m.innerHTML = `<div class="modal">
+    <button class="modal-close" onclick="document.getElementById('edit-biz-modal').remove()">✕</button>
+    <div class="modal-title">Editar negocio</div>
+    <div class="field"><label>Nombre</label><input id="eb-name" value="${biz.name}"></div>
+    <div class="field"><label>Descripción</label><textarea id="eb-desc">${biz.description}</textarea></div>
+    <div class="field"><label>Dirección</label><input id="eb-dir" value="${biz.address}"></div>
+    <div class="field"><label>Teléfono</label><input id="eb-tel" value="${biz.phone}"></div>
+    <div class="field"><label>Horario</label><input id="eb-hours" value="${biz.hours||''}"></div>
+    <button class="btn btn-primary" onclick="saveEditBiz('${biz.id}')">Guardar cambios</button>
+  </div>`;
+  document.body.appendChild(m);
+}
+
+function saveEditBiz(id) {
+  const businesses = DB.get('businesses')||[];
+  const biz = businesses.find(b=>b.id===id);
+  biz.name = document.getElementById('eb-name').value.trim()||biz.name;
+  biz.description = document.getElementById('eb-desc').value.trim();
+  biz.address = document.getElementById('eb-dir').value.trim()||biz.address;
+  biz.phone = document.getElementById('eb-tel').value.trim()||biz.phone;
+  biz.hours = document.getElementById('eb-hours').value.trim();
+  fsSetBusinesses(businesses);
+  document.getElementById('edit-biz-modal').remove();
+  toast('Datos actualizados ✓');
+  render('vendor_dashboard');
+}
+
+function renderVendorProducts() {
+  const biz = getMyBiz();
+  if (!biz) return renderVendorDashboard();
+  const products = (DB.get('products')||[]).filter(p=>p.bizId===biz.id);
+  return shell('Mis productos', `
+    <div style="display:flex;justify-content:flex-end;margin-bottom:1rem">
+      <button class="btn btn-primary" style="width:auto" onclick="showAddProduct('${biz.id}')">+ Agregar producto</button>
+    </div>
+    ${products.length ? `<div class="card"><div class="table-wrap"><table>
+      <tr><th>Nombre</th><th>Descripción</th><th>Precio</th><th>Disponible</th><th>Acciones</th></tr>
+      ${products.map(p=>`
+        <tr>
+          <td style="font-weight:500">${p.name}</td>
+          <td style="color:var(--text2);font-size:0.85rem">${p.desc||'—'}</td>
+          <td style="font-weight:600">${fmtMoney(p.price)}</td>
+          <td><span class="badge ${p.available?'badge-green':'badge-red'}">${p.available?'Sí':'No'}</span></td>
+          <td style="display:flex;gap:0.4rem;flex-wrap:wrap">
+            <button class="btn btn-sm btn-secondary" onclick="toggleProduct('${p.id}')">${p.available?'Pausar':'Activar'}</button>
+            <button class="btn btn-sm btn-secondary" onclick="showEditProduct('${p.id}')">Editar</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteProduct('${p.id}')">Eliminar</button>
+          </td>
+        </tr>
+      `).join('')}
+    </table></div></div>` : `<div class="empty"><div class="emj">📦</div><p>Aún no tenés productos. ¡Agregá el primero!</p></div>`}
+  `, 'vendor_products');
+}
+
+function showAddProduct(bizId) {
+  const m = document.createElement('div');
+  m.className = 'modal-bg'; m.id = 'add-prod-modal';
+  m.innerHTML = `<div class="modal">
+    <button class="modal-close" onclick="document.getElementById('add-prod-modal').remove()">✕</button>
+    <div class="modal-title">Agregar producto</div>
+    <div class="field"><label>Nombre</label><input id="ap-name" placeholder="Milanesa napolitana"></div>
+    <div class="field"><label>Descripción</label><input id="ap-desc" placeholder="Con papas fritas (opcional)"></div>
+    <div class="field"><label>Precio ($)</label><input type="number" id="ap-price" placeholder="490"></div>
+    <button class="btn btn-primary" onclick="saveNewProduct('${bizId}')">Agregar producto</button>
+  </div>`;
+  document.body.appendChild(m);
+}
+
+function saveNewProduct(bizId) {
+  const name = document.getElementById('ap-name').value.trim();
+  const desc = document.getElementById('ap-desc').value.trim();
+  const price = parseFloat(document.getElementById('ap-price').value);
+  if (!name||!price) { toast('Nombre y precio son obligatorios'); return; }
+  const products = DB.get('products')||[];
+  products.push({ id:pid(), bizId, name, desc, price, available:true });
+  fsSetProducts(products);
+  document.getElementById('add-prod-modal').remove();
+  toast('Producto agregado ✓');
+  render('vendor_products');
+}
+
+function showEditProduct(id) {
+  const p = (DB.get('products')||[]).find(p=>p.id===id);
+  if (!p) return;
+  const m = document.createElement('div');
+  m.className = 'modal-bg'; m.id = 'edit-prod-modal';
+  m.innerHTML = `<div class="modal">
+    <button class="modal-close" onclick="document.getElementById('edit-prod-modal').remove()">✕</button>
+    <div class="modal-title">Editar producto</div>
+    <div class="field"><label>Nombre</label><input id="ep-name" value="${p.name}"></div>
+    <div class="field"><label>Descripción</label><input id="ep-desc" value="${p.desc||''}"></div>
+    <div class="field"><label>Precio ($)</label><input type="number" id="ep-price" value="${p.price}"></div>
+    <button class="btn btn-primary" onclick="saveEditProduct('${id}')">Guardar</button>
+  </div>`;
+  document.body.appendChild(m);
+}
+
+function saveEditProduct(id) {
+  const products = DB.get('products')||[];
+  const p = products.find(p=>p.id===id);
+  p.name = document.getElementById('ep-name').value.trim()||p.name;
+  p.desc = document.getElementById('ep-desc').value.trim();
+  p.price = parseFloat(document.getElementById('ep-price').value)||p.price;
+  fsSetProducts(products);
+  document.getElementById('edit-prod-modal').remove();
+  toast('Producto actualizado ✓');
+  render('vendor_products');
+}
+
+function toggleProduct(id) {
+  const products = DB.get('products')||[];
+  const p = products.find(p=>p.id===id);
+  p.available = !p.available;
+  fsSetProducts(products);
+  toast(p.available?'Producto activado':'Producto pausado');
+  render('vendor_products');
+}
+
+function deleteProduct(id) {
+  if (!confirm('¿Eliminar este producto?')) return;
+  DB.set('products', (DB.get('products')||[]).filter(p=>p.id!==id));
+  toast('Producto eliminado');
+  render('vendor_products');
+}
+
+function renderVendorOrders() {
+  const biz = getMyBiz();
+  if (!biz) return renderVendorDashboard();
+  const allOrders = (DB.get('orders')||[]).filter(o=>o.bizId===biz.id).reverse();
+  const active = allOrders.filter(o=>!['delivered','cancelled'].includes(o.status));
+  const history = allOrders.filter(o=>['delivered','cancelled'].includes(o.status));
+  const statusConfig = {
+    pending:   {label:'En preparación',color:'badge-gold',  icon:'🍳',next:'ready',    nextLabel:'✅ Marcar como listo'},
+    ready:     {label:'Listo',         color:'badge-green', icon:'✅',next:'delivering',nextLabel:'🛵 Asignar repartidor y salir'},
+    delivering:{label:'En camino',     color:'badge-orange',icon:'🛵',next:'delivered', nextLabel:'🏠 Marcar entregado'},
+    delivered: {label:'Entregado',     color:'badge-gray',  icon:'🏠',next:null,        nextLabel:''},
+    cancelled: {label:'Cancelado',     color:'badge-red',   icon:'❌',next:null,        nextLabel:''},
+  };
+
+  function orderCard(o) {
+    const sc = statusConfig[o.status]||statusConfig.pending;
+    const addr = o.deliveryAddress;
+    return `<div class="card mb-2" style="${o.status==='pending'?'border-color:var(--gold);border-width:2px':''}">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;flex-wrap:wrap">
+        <div style="flex:1;min-width:0">
+          <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.35rem">
+            <span style="font-size:1.2rem">${sc.icon}</span>
+            <span class="badge ${sc.color}">${sc.label}</span>
+            <span style="font-size:0.78rem;color:var(--text3)">${fmtDate(o.createdAt)}</span>
+          </div>
+          <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:1rem">${o.buyerName}</div>
+          <div style="font-size:0.85rem;color:var(--text2);margin:0.25rem 0">${o.items.map(i=>`<strong>${i.qty}x</strong> ${i.name}`).join(' · ')}</div>
+          ${addr?`<div style="font-size:0.8rem;color:var(--text2)">📍 ${addr.street} ${addr.door}${addr.floor?' piso '+addr.floor:''}${addr.obs?` · <span style="color:var(--text3)">${addr.obs}</span>`:''}</div>`:''}
+          ${o.deliveryAssigned?`<div style="font-size:0.78rem;color:var(--blue);margin-top:0.25rem">🛵 Repartidor: ${o.deliveryAssigned}</div>`:''}
+        </div>
+        <div style="text-align:right;flex-shrink:0">
+          <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.1rem">${fmtMoney(o.total)}</div>
+          <div style="font-size:0.75rem;color:var(--accent)">Recibís ${fmtMoney(o.vendorAmount||o.total*0.85)}</div>
+          ${o.paymentCard?`<div style="font-size:0.72rem;color:var(--text3);margin-top:0.2rem">${o.paymentCard.brand} ****${o.paymentCard.last4}</div>`:''}
+        </div>
+      </div>
+      ${sc.next?`<div style="display:flex;gap:0.5rem;margin-top:0.75rem;flex-wrap:wrap">
+        ${o.status==='ready'?`
+          <button class="btn btn-primary btn-sm" style="flex:1" onclick="showAssignDelivery('${o.id}')">🛵 Asignar repartidor</button>
+        `:`<button class="btn btn-primary btn-sm" style="flex:1" onclick="advanceOrder('${o.id}','vendor_orders')">${sc.nextLabel}</button>`}
+        ${o.status==='pending'?`<button class="btn btn-danger btn-sm" onclick="cancelOrder('${o.id}')">❌ Cancelar</button>`:''}
+      </div>`:''}
+    </div>`;
+  }
+
+  return shell('Pedidos', `
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:0.5rem">
+      <div>
+        <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:1.1rem">Pedidos activos <span style="background:var(--accent);color:#fff;border-radius:999px;padding:0.1rem 0.6rem;font-size:0.85rem">${active.length}</span></div>
+        <div style="font-size:0.8rem;color:var(--text2)">Se actualiza automáticamente</div>
+      </div>
+      <button class="btn btn-secondary btn-sm" onclick="render('vendor_orders')" style="width:auto">🔄 Actualizar</button>
+    </div>
+    ${active.length ? active.map(o=>orderCard(o)).join('') : `<div class="card mb-2"><div class="empty" style="padding:2rem 0"><div class="emj">🎉</div><p>No hay pedidos activos en este momento.</p></div></div>`}
+    ${history.length ? `<div style="font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;margin:1.5rem 0 0.75rem;color:var(--text2)">Historial</div>${history.slice(0,10).map(o=>orderCard(o)).join('')}` : ''}
+  `, 'vendor_orders');
+}
+
+function showAssignDelivery(orderId) {
+  const users = DB.get('users')||[];
+  const biz = getMyBiz();
+  // Get delivery people for this business
+  const deliveryPeople = users.filter(u => u.role==='delivery' && (u.bizId===biz?.id));
+
+  const m = document.createElement('div');
+  m.className = 'modal-bg'; m.id = 'assign-del-modal';
+  m.innerHTML = `<div class="modal" style="max-width:420px">
+    <button class="modal-close" onclick="document.getElementById('assign-del-modal').remove()">✕</button>
+    <div class="modal-title">🛵 Asignar repartidor</div>
+    ${deliveryPeople.length ? `
+      <div style="margin-bottom:1rem">
+        ${deliveryPeople.map(d=>`
+          <div class="team-member-row" style="cursor:pointer;transition:background 0.12s" onclick="assignDelivery('${orderId}','${d.id}','${d.name}')">
+            <div class="team-avatar" style="background:var(--blue-light);color:var(--blue)">🛵</div>
+            <div style="flex:1">
+              <div style="font-weight:600">${d.name}</div>
+              <div style="font-size:0.8rem;color:var(--text2)">${d.email}</div>
+            </div>
+            <button class="btn btn-primary btn-sm" style="width:auto">Asignar</button>
+          </div>
+        `).join('')}
+      </div>
+    ` : `<div class="empty" style="padding:1.5rem 0"><div class="emj">🛵</div><p>No tenés repartidores en tu equipo.<br><a onclick="document.getElementById('assign-del-modal').remove();render('vendor_team')" style="color:var(--accent);cursor:pointer;text-decoration:underline">Agregar en Equipo →</a></p></div>`}
+    <div style="font-size:0.82rem;color:var(--text2)">O avanzar el estado sin asignar:</div>
+    <button class="btn btn-secondary mt-1" onclick="document.getElementById('assign-del-modal').remove();advanceOrder('${orderId}','vendor_orders')">Continuar sin asignar</button>
+  </div>`;
+  document.body.appendChild(m);
+}
+
+function assignDelivery(orderId, deliveryUserId, deliveryName) {
+  const orders = DB.get('orders')||[];
+  const o = orders.find(o=>o.id===orderId);
+  if (!o) return;
+  o.status = 'delivering';
+  o.deliveryAssigned = deliveryName;
+  o.deliveryUserId = deliveryUserId;
+  o.deliveryStartedAt = new Date().toISOString();
+  if (!o.statusHistory) o.statusHistory = [];
+  o.statusHistory.push({ status:'delivering', ts:new Date().toISOString() });
+  fsSetOrders(orders);
+
+  // Start location simulation immediately so buyer can see the map right away
+  startLocationTracking(orderId);
+
+  // Notify buyer
+  pushNotif(o.buyerId,'🛵','¡Tu pedido viene en camino!',`${o.bizName} — el repartidor ${deliveryName} está yendo a tu dirección`,'orders');
+  // Notify delivery person
+  pushNotif(deliveryUserId,'📦','¡Nuevo pedido asignado!',`Tenés que entregar un pedido de ${o.bizName} en ${o.deliveryAddress?.street||'la dirección del cliente'}`,'delivery_active');
+
+  document.getElementById('assign-del-modal').remove();
+  toast(`Pedido asignado a ${deliveryName} ✓`);
+  render('vendor_orders');
+}
+
+function advanceOrder(orderId, fromPage) {
+  const orders = DB.get('orders')||[];
+  const o = orders.find(o=>o.id===orderId);
+  if (!o) return;
+  const flow = ['pending','ready','delivering','delivered'];
+  const nextIdx = flow.indexOf(o.status)+1;
+  if (nextIdx >= flow.length) return;
+  o.status = flow[nextIdx];
+  if (!o.statusHistory) o.statusHistory = [];
+  o.statusHistory.push({ status:o.status, ts:new Date().toISOString() });
+  fsSetOrders(orders);
+
+  // If delivering, start location tracking
+  if (o.status === 'delivering' && currentUser.role === 'delivery') {
+    startLocationTracking(orderId);
+  }
+  // If delivered, clear location
+  if (o.status === 'delivered') {
+    clearOrderLocation(orderId);
+  }
+
+  const msgs = {
+    ready:{icon:'✅',title:'Tu pedido está listo',body:`${o.bizName} ya preparó tu pedido`},
+    delivering:{icon:'🛵',title:'¡Tu pedido viene en camino!',body:`El repartidor de ${o.bizName} está yendo a tu dirección`},
+    delivered:{icon:'🏠',title:'¡Pedido entregado!',body:`Disfrutá tu pedido de ${o.bizName}. ¡Podés dejar una reseña!`},
+  };
+  const msg = msgs[o.status];
+  if (msg) pushNotif(o.buyerId, msg.icon, msg.title, msg.body, 'orders');
+  toast('Estado actualizado ✓');
+  render(fromPage||'vendor_orders');
+}
+
+function cancelOrder(orderId) {
+  if (!confirm('¿Cancelar este pedido?')) return;
+  const orders = DB.get('orders')||[];
+  const o = orders.find(o=>o.id===orderId);
+  if (!o) return;
+  o.status = 'cancelled';
+  fsSetOrders(orders);
+  pushNotif(o.buyerId,'❌','Pedido cancelado',`${o.bizName} canceló tu pedido. Contactalos para más info.`,'orders');
+  toast('Pedido cancelado');
+  render('vendor_orders');
+}
+
+function renderVendorReviews() {
+  const biz = getMyBiz();
+  if (!biz) return renderVendorDashboard();
+  const reviews = (DB.get('reviews')||[]).filter(r=>r.bizId===biz.id);
+  return shell('Mis reseñas', `
+    ${biz.reviewCount>0?`<div class="card mb-2" style="display:flex;align-items:center;gap:1.5rem">
+      <div style="font-family:'Syne',sans-serif;font-size:3rem;font-weight:800">${biz.rating.toFixed(1)}</div>
+      <div>${stars(biz.rating)}<div style="font-size:0.85rem;color:var(--text2);margin-top:0.25rem">${biz.reviewCount} reseñas totales</div></div>
+    </div>`:''}
+    <div class="card">
+      ${reviews.length ? reviews.map(r=>`
+        <div class="review-item">
+          <div class="review-author">
+            <div class="review-avatar">${initials(r.userName)}</div>
+            <div class="review-name">${r.userName}</div>
+            <div class="review-stars" style="margin-left:auto">${'★'.repeat(r.stars)}${'☆'.repeat(5-r.stars)}</div>
+          </div>
+          ${r.dish?`<div style="font-size:0.78rem;color:var(--accent);margin-bottom:0.3rem">Pidió: ${r.dish}</div>`:''}
+          <div class="review-text">${r.comment}</div>
+          <div class="review-date">${fmtDate(r.date)}${r.recommends?' · Lo recomienda ✓':''}</div>
+        </div>
+      `).join('') : `<div class="empty"><div class="emj">💬</div><p>Todavía no recibiste reseñas.</p></div>`}
+    </div>
+  `, 'vendor_reviews');
+}
+
+/* ══════════════════════════════════════════
+   VENDOR TEAM
+══════════════════════════════════════════ */
+function renderVendorTeam() {
+  const biz = getMyBiz();
+  if (!biz) return renderVendorDashboard();
+  const users = DB.get('users')||[];
+  const teamUsers = users.filter(u => u.bizId === biz.id && u.id !== currentUser.id);
+  const roleConfig = {
+    admin:    {label:'Admin',    icon:'👑', color:'var(--purple)',  bg:'var(--purple-light)'},
+    vendor:   {label:'Vendedor', icon:'🏪', color:'var(--accent)',  bg:'var(--accent-light)'},
+    delivery: {label:'Delivery', icon:'🛵', color:'var(--blue)',    bg:'var(--blue-light)'},
+  };
+  const grouped = {};
+  teamUsers.forEach(u => {
+    const r = u.role;
+    if (!grouped[r]) grouped[r] = [];
+    grouped[r].push(u);
+  });
+
+  return shell('Equipo', `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem;flex-wrap:wrap;gap:0.75rem">
+      <div>
+        <div class="section-title" style="margin:0">Gestión de equipo</div>
+        <div style="font-size:0.85rem;color:var(--text2)">${biz.name} · ${teamUsers.length} miembro${teamUsers.length!==1?'s':''}</div>
+      </div>
+      <div style="display:flex;gap:0.5rem;flex-wrap:wrap">
+        <button class="btn btn-secondary btn-sm" style="width:auto" onclick="showAddTeamMember('admin')">+ Admin</button>
+        <button class="btn btn-secondary btn-sm" style="width:auto" onclick="showAddTeamMember('vendor')">+ Vendedor</button>
+        <button class="btn btn-primary btn-sm" style="width:auto" onclick="showAddTeamMember('delivery')">+ Delivery</button>
+      </div>
+    </div>
+
+    <div class="note" style="background:var(--blue-light);border-color:#b8d8ea;color:var(--blue)">
+      Cada rol tiene su propio usuario y contraseña para ingresar a la plataforma. Los admins ven el panel completo, los vendedores gestionan pedidos y productos, y los delivery ven los pedidos asignados.
+    </div>
+
+    ${Object.keys(roleConfig).map(role => {
+      const members = grouped[role] || [];
+      const rc = roleConfig[role];
+      const count = members.length;
+      // Count duplicate roles
+      const roleCountInfo = count > 1 ? `<span style="font-size:0.78rem;color:${rc.color};background:${rc.bg};padding:0.1rem 0.5rem;border-radius:999px;margin-left:0.5rem">${count} ${rc.label}${count!==1?'es':''}</span>` : '';
+      return `<div class="card mb-2">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:${members.length?'1rem':'0'}">
+          <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:0.95rem">${rc.icon} ${rc.label}${count!==1?'es':''}${roleCountInfo}</div>
+          <button class="btn btn-xs btn-secondary" style="width:auto" onclick="showAddTeamMember('${role}')">+ Agregar</button>
+        </div>
+        ${members.length ? members.map(u=>`
+          <div class="team-member-row">
+            <div class="team-avatar" style="background:${rc.bg};color:${rc.color}">${initials(u.name)}</div>
+            <div style="flex:1">
+              <div style="font-weight:600">${u.name}</div>
+              <div style="font-size:0.78rem;color:var(--text2)">${u.email}</div>
+            </div>
+            <div style="display:flex;gap:0.4rem">
+              <button class="btn btn-xs btn-secondary" onclick="showResetPassword('${u.id}','${u.name}')">🔑</button>
+              <button class="btn btn-xs btn-danger" onclick="removeTeamMemberDB('${u.id}','${u.name}')">✕</button>
+            </div>
+          </div>
+        `).join('') : `<div style="font-size:0.85rem;color:var(--text3);padding:0.5rem 0">No hay ${rc.label.toLowerCase()}${count!==1?'es':''} en el equipo aún.</div>`}
+      </div>`;
+    }).join('')}
+  `, 'vendor_team');
+}
+
+function showAddTeamMember(role) {
+  const roleConfig = {admin:{label:'Admin',icon:'👑'},vendor:{label:'Vendedor',icon:'🏪'},delivery:{label:'Delivery',icon:'🛵'}};
+  const rc = roleConfig[role];
+  const biz = getMyBiz();
+  const m = document.createElement('div');
+  m.className = 'modal-bg'; m.id = 'add-team-modal';
+  m.innerHTML = `<div class="modal" style="max-width:400px">
+    <button class="modal-close" onclick="document.getElementById('add-team-modal').remove()">✕</button>
+    <div class="modal-title">${rc.icon} Agregar ${rc.label}</div>
+    <div class="note" style="background:var(--blue-light);border-color:#b8d8ea;color:var(--blue)">Este usuario podrá ingresar a la plataforma con su propio usuario y contraseña.</div>
+    <div class="field"><label>Nombre completo</label><input id="atm-name" placeholder="Nombre Apellido"></div>
+    <div class="field"><label>Usuario (para ingresar)</label><input id="atm-user" placeholder="usuario123" oninput="previewEmail(this.value)"></div>
+    <div id="atm-email-preview" style="font-size:0.75rem;color:var(--text2);margin-top:-0.5rem;margin-bottom:0.75rem"></div>
+    <div class="field"><label>Contraseña</label><input type="password" id="atm-pass" placeholder="Mínimo 6 caracteres"></div>
+    <button class="btn btn-primary" onclick="saveAddTeamMember('${role}','${biz?.id||''}')">Agregar al equipo</button>
+  </div>`;
+  document.body.appendChild(m);
+}
+
+function previewEmail(user) {
+  const biz = getMyBiz();
+  const el = document.getElementById('atm-email-preview');
+  if (el && biz) el.textContent = `Email de acceso: ${user}@${biz.name.toLowerCase().replace(/\s/g,'')}.barrio`;
+}
+
+function saveAddTeamMember(role, bizId) {
+  const name = document.getElementById('atm-name').value.trim();
+  const username = document.getElementById('atm-user').value.trim();
+  const pass = document.getElementById('atm-pass').value;
+  if (!name||!username) { toast('Completá todos los campos'); return; }
+  if (pass.length < 6) { toast('La contraseña debe tener al menos 6 caracteres'); return; }
+  const biz = getMyBiz();
+  const email = `${username}@${biz.name.toLowerCase().replace(/\s/g,'')}.barrio`;
+  const users = DB.get('users')||[];
+  if (users.find(u=>u.email===email)) { toast('Ya existe un usuario con ese nombre'); return; }
+  const roleMap = {admin:'admin',vendor:'vendor',delivery:'delivery'};
+  const newUser = { id:uid(), email, password:pass, role:roleMap[role], name, apellido:'', bizId, isTeamMember:true, parentVendorId:currentUser.id, createdAt:new Date().toISOString() };
+  users.push(newUser);
+  fsSetUsers(users);
+  document.getElementById('add-team-modal').remove();
+  toast(`${name} agregado al equipo ✓`);
+  render('vendor_team');
+}
+
+function showResetPassword(userId, userName) {
+  const m = document.createElement('div');
+  m.className = 'modal-bg'; m.id = 'reset-pw-modal';
+  m.innerHTML = `<div class="modal" style="max-width:380px">
+    <button class="modal-close" onclick="document.getElementById('reset-pw-modal').remove()">✕</button>
+    <div class="modal-title">🔑 Cambiar contraseña de ${userName}</div>
+    <div class="field"><label>Nueva contraseña</label><input type="password" id="rp-new" placeholder="Mínimo 6 caracteres"></div>
+    <div class="field"><label>Confirmar contraseña</label><input type="password" id="rp-confirm" placeholder="Repetir contraseña"></div>
+    <button class="btn btn-primary" onclick="doResetPassword('${userId}')">Actualizar contraseña</button>
+  </div>`;
+  document.body.appendChild(m);
+}
+
+function doResetPassword(userId) {
+  const newP = document.getElementById('rp-new').value;
+  const confirm_ = document.getElementById('rp-confirm').value;
+  if (newP.length < 6) { toast('La contraseña debe tener al menos 6 caracteres'); return; }
+  if (newP !== confirm_) { toast('Las contraseñas no coinciden'); return; }
+  const users = DB.get('users')||[];
+  const u = users.find(u=>u.id===userId);
+  if (u) { u.password = newP; fsSetUsers(users); }
+  document.getElementById('reset-pw-modal').remove();
+  toast('Contraseña actualizada ✓');
+}
+
+function removeTeamMemberDB(userId, name) {
+  if (!confirm(`¿Eliminar a ${name} del equipo?`)) return;
+  DB.set('users', (DB.get('users')||[]).filter(u=>u.id!==userId));
+  toast(`${name} eliminado del equipo`);
+  render('vendor_team');
+}
+
+/* ══════════════════════════════════════════
+   DELIVERY PAGES
+══════════════════════════════════════════ */
+function renderDeliveryOrders() {
+  const biz = getMyBiz();
+  const allOrders = DB.get('orders')||[];
+  // Show orders assigned to this delivery person or all ready orders for their biz
+  const myOrders = allOrders.filter(o =>
+    (o.deliveryUserId === currentUser.id) ||
+    (biz && o.bizId === biz.id && o.status === 'ready' && !o.deliveryUserId)
+  ).reverse();
+  const active = myOrders.filter(o=>o.status==='delivering'&&o.deliveryUserId===currentUser.id);
+  const ready = myOrders.filter(o=>o.status==='ready'&&!o.deliveryUserId);
+  const history = myOrders.filter(o=>o.status==='delivered'&&o.deliveryUserId===currentUser.id);
+
+  return shell('Mis Entregas', `
+    <div class="hero" style="background:var(--blue)">
+      <h2>Panel de Delivery 🛵</h2>
+      <p>Tus pedidos asignados y disponibles</p>
+    </div>
+
+    ${active.length ? `
+      <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;margin-bottom:0.75rem;color:var(--accent2)">🔴 EN CURSO (${active.length})</div>
+      ${active.map(o=>`
+        <div class="card mb-2" style="border-color:var(--accent2);border-width:2px">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between">
+            <div>
+              <div style="font-family:'Syne',sans-serif;font-weight:700">${o.bizName}</div>
+              <div style="font-size:0.85rem;color:var(--text2);margin:0.25rem 0">${o.items.map(i=>`${i.qty}x ${i.name}`).join(', ')}</div>
+              ${o.deliveryAddress?`<div style="font-size:0.82rem;background:var(--blue-light);color:var(--blue);padding:0.4rem 0.7rem;border-radius:var(--radius-sm);margin-top:0.4rem">
+                📍 <strong>${o.deliveryAddress.street} ${o.deliveryAddress.door}</strong>${o.deliveryAddress.floor?' piso '+o.deliveryAddress.floor:''}
+                ${o.deliveryAddress.obs?`<br><span style="color:var(--text2)">${o.deliveryAddress.obs}</span>`:''}
+              </div>`:''}
+            </div>
+            <div style="text-align:right;flex-shrink:0">
+              <div style="font-family:'Syne',sans-serif;font-weight:800">${fmtMoney(o.total)}</div>
+              <span class="badge badge-orange">En camino</span>
+            </div>
+          </div>
+          <div style="margin-top:0.75rem">
+            <div style="font-size:0.78rem;color:var(--text2);margin-bottom:0.4rem">📡 Compartiendo ubicación en tiempo real</div>
+            <div style="display:flex;gap:0.5rem">
+              <button class="btn btn-primary btn-sm" style="flex:1" onclick="markDelivered('${o.id}')">🏠 Marcar entregado</button>
+              <button class="btn btn-secondary btn-sm" style="width:auto" onclick="render('delivery_active')">📍 Ver mapa</button>
+            </div>
+          </div>
+        </div>
+      `).join('')}
+    ` : ''}
+
+    ${ready.length ? `
+      <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;margin-bottom:0.75rem;color:var(--gold)">⏳ LISTOS PARA SALIR (${ready.length})</div>
+      ${ready.map(o=>`
+        <div class="card mb-2" style="border-color:var(--gold)">
+          <div style="font-family:'Syne',sans-serif;font-weight:700">${o.bizName}</div>
+          <div style="font-size:0.85rem;color:var(--text2);margin:0.25rem 0">${o.items.map(i=>`${i.qty}x ${i.name}`).join(', ')}</div>
+          ${o.deliveryAddress?`<div style="font-size:0.82rem;color:var(--text2)">📍 ${o.deliveryAddress.street} ${o.deliveryAddress.door}</div>`:''}
+          <button class="btn btn-primary btn-sm mt-1" onclick="takeOrder('${o.id}')">🛵 Tomar pedido</button>
+        </div>
+      `).join('')}
+    ` : ''}
+
+    ${!active.length && !ready.length ? `<div class="empty"><div class="emj">🛵</div><p>No tenés pedidos asignados en este momento.<br>Cuando el negocio te asigne uno, aparecerá aquí.</p></div>` : ''}
+
+    ${history.length ? `
+      <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;margin:1.5rem 0 0.75rem;color:var(--text2)">Historial de entregas</div>
+      ${history.slice(0,8).map(o=>`
+        <div class="card mb-2">
+          <div style="display:flex;justify-content:space-between">
+            <div>
+              <div style="font-weight:600">${o.bizName}</div>
+              <div style="font-size:0.82rem;color:var(--text2)">${fmtDate(o.createdAt)}</div>
+            </div>
+            <span class="badge badge-green">✓ Entregado</span>
+          </div>
+        </div>
+      `).join('')}
+    ` : ''}
+  `, 'delivery_orders');
+}
+
+function takeOrder(orderId) {
+  const orders = DB.get('orders')||[];
+  const o = orders.find(o=>o.id===orderId);
+  if (!o) return;
+  o.deliveryUserId = currentUser.id;
+  o.deliveryAssigned = currentUser.name;
+  o.status = 'delivering';
+  o.deliveryStartedAt = new Date().toISOString();
+  if (!o.statusHistory) o.statusHistory = [];
+  o.statusHistory.push({ status:'delivering', ts:new Date().toISOString() });
+  fsSetOrders(orders);
+  startLocationTracking(orderId);
+  pushNotif(o.buyerId,'🛵','¡Tu pedido viene en camino!',`El repartidor ${currentUser.name} está yendo a tu dirección`,'orders');
+  toast('¡Pedido tomado! Comenzando seguimiento de ubicación...');
+  render('delivery_orders');
+}
+
+function markDelivered(orderId) {
+  const orders = DB.get('orders')||[];
+  const o = orders.find(o=>o.id===orderId);
+  if (!o) return;
+  o.status = 'delivered';
+  o.deliveredAt = new Date().toISOString();
+  if (!o.statusHistory) o.statusHistory = [];
+  o.statusHistory.push({ status:'delivered', ts:new Date().toISOString() });
+  fsSetOrders(orders);
+  clearOrderLocation(orderId);
+  pushNotif(o.buyerId,'🏠','¡Pedido entregado!',`Disfrutá tu pedido de ${o.bizName}. ¡Podés dejar una reseña!`,'orders');
+  toast('Pedido marcado como entregado. Ubicación desactivada ✓');
+  render('delivery_orders');
+}
+
+function renderDeliveryActive() {
+  const orders = DB.get('orders')||[];
+  const activeOrder = orders.find(o=>o.deliveryUserId===currentUser.id && o.status==='delivering');
+  if (!activeOrder) { render('delivery_orders'); return; }
+  const addr = activeOrder.deliveryAddress;
+
+  return shell('Entrega activa', `
+    <div class="map-container" style="margin-bottom:1.25rem;min-height:280px">
+      <div class="map-grid"></div>
+      <div class="map-content">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem">
+          <div>
+            <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:1rem">Entrega en curso</div>
+            <div style="font-size:0.82rem;color:rgba(0,0,0,0.5)">📡 Compartiendo ubicación</div>
+          </div>
+          <div style="background:white;border-radius:999px;padding:0.3rem 0.8rem;font-size:0.78rem;font-weight:600;color:var(--accent2);border:2px solid var(--accent2)">🔴 LIVE</div>
+        </div>
+        <div style="text-align:center;margin:1.5rem 0">
+          <div class="map-vehicle" style="font-size:3.5rem">🛵</div>
+        </div>
+        <div style="background:white;border-radius:var(--radius);padding:1rem;box-shadow:0 2px 8px rgba(0,0,0,0.1)">
+          <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--text2);margin-bottom:0.25rem">Destino</div>
+          <div style="font-family:'Syne',sans-serif;font-weight:700">${addr?.street||'—'} ${addr?.door||''}</div>
+          ${addr?.floor?`<div style="font-size:0.82rem;color:var(--text2)">Piso ${addr.floor}</div>`:''}
+          ${addr?.obs?`<div style="font-size:0.8rem;color:var(--text2);margin-top:0.25rem;font-style:italic">${addr.obs}</div>`:''}
+        </div>
+      </div>
+    </div>
+
+    <div class="card mb-2">
+      <div style="font-family:'Syne',sans-serif;font-weight:700;margin-bottom:0.5rem">Detalles del pedido</div>
+      <div style="font-size:0.88rem;margin-bottom:0.5rem">${activeOrder.bizName}</div>
+      <div style="font-size:0.85rem;color:var(--text2)">${activeOrder.items.map(i=>`${i.qty}x ${i.name}`).join(', ')}</div>
+      <div style="font-family:'Syne',sans-serif;font-weight:700;margin-top:0.5rem">${fmtMoney(activeOrder.total)}</div>
+    </div>
+
+    <div style="display:flex;gap:0.75rem">
+      <button class="btn btn-primary" style="flex:1" onclick="markDelivered('${activeOrder.id}')">🏠 Marcar como entregado</button>
+      <button class="btn btn-secondary" style="flex:1" onclick="render('delivery_orders')">← Volver</button>
+    </div>
+
+    <div style="font-size:0.78rem;color:var(--text3);text-align:center;margin-top:1rem">
+      La ubicación se comparte en tiempo real con el comprador.<br>Al marcar entregado, la ubicación deja de compartirse automáticamente.
+    </div>
+  `, 'delivery_active');
+}
+
+/* ══════════════════════════════════════════
+   ADMIN PAGES
+══════════════════════════════════════════ */
+function renderAdmin() {
+  const users = DB.get('users')||[];
+  const businesses = DB.get('businesses')||[];
+  const orders = DB.get('orders')||[];
+  const pending = businesses.filter(b=>b.status==='pending');
+  const totalCommission = orders.filter(o=>o.status==='delivered').reduce((s,o)=>s+(o.commission||0),0);
+  const today = new Date().toDateString();
+  const todayOrders = orders.filter(o=>new Date(o.createdAt).toDateString()===today);
+
+  return adminShell('Dashboard admin', `
+    <div class="card-grid card-grid-3 mb-3">
+      <div class="card stat-card"><div class="stat-num">${users.length}</div><div class="stat-label">Usuarios totales</div></div>
+      <div class="card stat-card"><div class="stat-num">${businesses.filter(b=>b.status==='active').length}</div><div class="stat-label">Negocios activos</div></div>
+      <div class="card stat-card"><div class="stat-num" style="color:var(--gold)">${pending.length}</div><div class="stat-label">Pendientes aprobación</div></div>
+      <div class="card stat-card"><div class="stat-num">${orders.length}</div><div class="stat-label">Pedidos totales</div></div>
+      <div class="card stat-card"><div class="stat-num">${todayOrders.length}</div><div class="stat-label">Pedidos hoy</div></div>
+      <div class="card stat-card" style="cursor:pointer;border:2px solid var(--gold);background:var(--gold-light)" onclick="render('admin_commissions')"><div class="stat-num" style="color:var(--gold)">${fmtMoney(totalCommission)}</div><div class="stat-label" style="color:var(--gold)">💰 Mis comisiones →</div></div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;margin-bottom:1.5rem">
+      ${Object.entries(BARRIOS).map(([name,info])=>{
+        const bizCount = businesses.filter(b=>b.status==='active'&&b.barrio===name).length;
+        return `<div class="card" style="border-top:4px solid ${info.color};text-align:center">
+          <div style="font-size:2rem">${info.icon}</div>
+          <div style="font-family:'Syne',sans-serif;font-weight:700">${name}</div>
+          <div style="font-size:0.8rem;color:var(--text2)">${bizCount} negocio${bizCount!==1?'s':''} activos</div>
+        </div>`;
+      }).join('')}
+    </div>
+
+    ${pending.length ? `
+    <div class="section-title">Negocios pendientes de aprobación</div>
+    ${pending.map(b=>`
+      <div class="pending-card">
+        <div class="flex items-center justify-between mb-1">
+          <div style="font-family:'Syne',sans-serif;font-weight:700">${b.emoji} ${b.name}</div>
+          <span class="badge badge-gold">Pendiente</span>
+        </div>
+        <div style="font-size:0.85rem;color:var(--text2);margin-bottom:0.4rem">${b.category} · ${barrioLabel(b.barrio)} · ${b.address}</div>
+        <div style="font-size:0.85rem;margin-bottom:0.75rem">${b.description}</div>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap">
+          <button class="btn btn-sm" style="background:var(--accent);color:#fff" onclick="approveBiz('${b.id}')">✓ Aprobar</button>
+          <button class="btn btn-sm btn-danger" onclick="rejectBiz('${b.id}')">✕ Rechazar</button>
+          <button class="btn btn-sm btn-secondary" onclick="toast('Cédula verificada (simulado)')">Ver cédula</button>
+        </div>
+      </div>
+    `).join('')}
+    ` : ''}
+
+    <div class="section-title">Actividad reciente</div>
+    <div class="card">
+      ${orders.length ? `<div class="table-wrap"><table>
+        <tr><th>Fecha</th><th>Negocio</th><th>Cliente</th><th>Total</th><th>Comisión</th><th>Estado</th></tr>
+        ${orders.slice(-8).reverse().map(o=>`
+          <tr>
+            <td style="white-space:nowrap;color:var(--text2)">${fmtDate(o.createdAt)}</td>
+            <td>${o.bizName}</td>
+            <td>${o.buyerName}</td>
+            <td style="font-weight:600">${fmtMoney(o.total)}</td>
+            <td style="color:var(--accent);font-weight:500">${fmtMoney(o.commission||0)}</td>
+            <td><span class="badge ${o.status==='delivered'?'badge-gray':o.status==='pending'?'badge-gold':'badge-orange'}">${o.status}</span></td>
+          </tr>
+        `).join('')}
+      </table></div>` : `<div class="empty"><div class="emj">📊</div><p>Sin actividad aún.</p></div>`}
+    </div>
+  `);
+}
+
+function approveBiz(id) {
+  const businesses = DB.get('businesses')||[];
+  const b = businesses.find(b=>b.id===id);
+  if (b) { b.status='active'; DB.set('businesses',businesses); toast(`"${b.name}" aprobado ✓`); render('admin'); }
+}
+
+function rejectBiz(id) {
+  if (!confirm('¿Rechazar este negocio?')) return;
+  const businesses = DB.get('businesses')||[];
+  const b = businesses.find(b=>b.id===id);
+  if (b) { b.status='rejected'; DB.set('businesses',businesses); toast(`"${b.name}" rechazado`); render('admin'); }
+}
+
+function renderAdminUsers() {
+  const users = DB.get('users')||[];
+  const roleLabel = {admin:'Admin',vendor:'Vendedor',buyer:'Comprador',delivery:'Delivery'};
+  const roleColor = {admin:'badge-purple',vendor:'badge-green',buyer:'badge-orange',delivery:'badge-blue'};
+  return adminShell('Gestión de usuarios', `
+    <div class="card"><div class="table-wrap"><table>
+      <tr><th>Nombre</th><th>Email / Usuario</th><th>Rol</th><th>Negocio</th><th>Registrado</th><th>Acciones</th></tr>
+      ${users.map(u=>`
+        <tr>
+          <td style="font-weight:500">${u.name} ${u.apellido||''}</td>
+          <td style="color:var(--text2);font-size:0.83rem">${u.email}</td>
+          <td>
+            <span class="badge ${roleColor[u.role]||'badge-gray'}">${roleLabel[u.role]||u.role}${u.suspended?' (suspendido)':''}</span>
+            ${u.isTeamMember?'<span class="badge badge-gray" style="margin-left:0.25rem">Equipo</span>':''}
+          </td>
+          <td style="font-size:0.8rem;color:var(--text2)">${u.bizId?((DB.get('businesses')||[]).find(b=>b.id===u.bizId)||{}).name||u.bizId:'-'}</td>
+          <td style="color:var(--text2);white-space:nowrap">${fmtDate(u.createdAt)}</td>
+          <td style="display:flex;gap:0.4rem;flex-wrap:wrap">
+            ${u.email!=='ariwolfson10@gmail.com'?`
+              <button class="btn btn-sm btn-secondary" onclick="toggleSuspend('${u.id}')">${u.suspended?'Activar':'Suspender'}</button>
+              <button class="btn btn-sm btn-danger" onclick="deleteUser('${u.id}')">Eliminar</button>
+            `:'<span style="font-size:0.8rem;color:var(--text2)">Protegida</span>'}
+          </td>
+        </tr>
+      `).join('')}
+    </table></div></div>
+  `);
+}
+
+function toggleSuspend(id) {
+  const users = DB.get('users')||[];
+  const u = users.find(u=>u.id===id);
+  u.suspended = !u.suspended;
+  fsSetUsers(users);
+  toast(u.suspended?'Usuario suspendido':'Usuario activado');
+  render('admin_users');
+}
+
+function deleteUser(id) {
+  if (!confirm('¿Eliminar este usuario? Esta acción no se puede deshacer.')) return;
+  DB.set('users', (DB.get('users')||[]).filter(u=>u.id!==id));
+  toast('Usuario eliminado');
+  render('admin_users');
+}
+
+function renderAdminBusinesses() {
+  const businesses = DB.get('businesses')||[];
+  const statusColor = {active:'badge-green',pending:'badge-gold',rejected:'badge-red',suspended:'badge-red'};
+  return adminShell('Gestión de negocios', `
+    <div class="card"><div class="table-wrap"><table>
+      <tr><th>Negocio</th><th>Categoría</th><th>Barrio</th><th>Estado</th><th>Rating</th><th>Acciones</th></tr>
+      ${businesses.map(b=>{
+        const bc = barrioClass(b.barrio);
+        return `<tr>
+          <td><span style="margin-right:0.3rem">${b.emoji}</span><span style="font-weight:500">${b.name}</span></td>
+          <td style="color:var(--text2)">${b.category}</td>
+          <td>${bc?`<span class="barrio-pill barrio-${bc}">${BARRIOS[b.barrio]?.icon||''} ${b.barrio}</span>`:'—'}</td>
+          <td><span class="badge ${statusColor[b.status]||'badge-gray'}">${b.status}</span></td>
+          <td>${b.reviewCount>0?b.rating.toFixed(1):'—'}</td>
+          <td style="display:flex;gap:0.4rem;flex-wrap:wrap">
+            ${b.status==='pending'?`<button class="btn btn-sm" style="background:var(--accent);color:#fff" onclick="approveBiz('${b.id}');render('admin_businesses')">Aprobar</button><button class="btn btn-sm btn-danger" onclick="rejectBiz('${b.id}');render('admin_businesses')">Rechazar</button>`:''}
+            ${b.status==='active'?`<button class="btn btn-sm btn-danger" onclick="suspendBiz('${b.id}')">Suspender</button>`:''}
+            ${['suspended','rejected'].includes(b.status)?`<button class="btn btn-sm btn-secondary" onclick="approveBiz('${b.id}');render('admin_businesses')">Reactivar</button>`:''}
+          </td>
+        </tr>`;
+      }).join('')}
+    </table></div></div>
+  `);
+}
+
+function suspendBiz(id) {
+  const businesses = DB.get('businesses')||[];
+  const b = businesses.find(b=>b.id===id);
+  if (b) { b.status='suspended'; DB.set('businesses',businesses); toast(`"${b.name}" suspendido`); render('admin_businesses'); }
+}
+
+function renderAdminOrders() {
+  const orders = (DB.get('orders')||[]).reverse();
+  const statusLabel = {pending:'Pendiente',ready:'Listo',delivering:'En camino',delivered:'Entregado',cancelled:'Cancelado'};
+  const statusColor = {pending:'badge-gold',ready:'badge-green',delivering:'badge-orange',delivered:'badge-gray',cancelled:'badge-red'};
+  return adminShell('Todos los pedidos', `
+    <div class="card">
+      ${orders.length?`<div class="table-wrap"><table>
+        <tr><th>Fecha</th><th>Negocio</th><th>Cliente</th><th>Repartidor</th><th>Items</th><th>Total</th><th>Comisión</th><th>Dirección</th><th>Estado</th></tr>
+        ${orders.map(o=>`
+          <tr>
+            <td style="white-space:nowrap;color:var(--text2)">${fmtDate(o.createdAt)}</td>
+            <td style="font-weight:500">${o.bizName}</td>
+            <td>${o.buyerName}</td>
+            <td style="font-size:0.82rem;color:var(--text2)">${o.deliveryAssigned||'—'}</td>
+            <td style="font-size:0.82rem;color:var(--text2)">${o.items.map(i=>i.name).join(', ')}</td>
+            <td style="font-weight:600">${fmtMoney(o.total)}</td>
+            <td style="color:var(--accent)">${fmtMoney(o.commission||0)} ${o.commissionPaid?'<span class="badge badge-green">✓</span>':''}</td>
+            <td style="font-size:0.8rem;color:var(--text2)">${o.deliveryAddress?`${o.deliveryAddress.street} ${o.deliveryAddress.door}`:'-'}</td>
+            <td><span class="badge ${statusColor[o.status]}">${statusLabel[o.status]||o.status}</span></td>
+          </tr>
+        `).join('')}
+      </table></div>`:`<div class="empty"><div class="emj">📦</div><p>Sin pedidos todavía.</p></div>`}
+    </div>
+  `);
+}
+
+function renderAdminReviews() {
+  const reviews = DB.get('reviews')||[];
+  const businesses = DB.get('businesses')||[];
+  return adminShell('Gestión de reseñas', `
+    <div class="card">
+      ${reviews.length?`<div class="table-wrap"><table>
+        <tr><th>Negocio</th><th>Usuario</th><th>Stars</th><th>Comentario</th><th>Fecha</th><th>Acción</th></tr>
+        ${reviews.map(r=>`
+          <tr>
+            <td style="font-weight:500">${(businesses.find(b=>b.id===r.bizId)||{}).name||r.bizId}</td>
+            <td>${r.userName}</td>
+            <td style="color:#E8A020">${'★'.repeat(r.stars)}</td>
+            <td style="font-size:0.85rem;color:var(--text2);max-width:200px">${r.comment}</td>
+            <td style="color:var(--text2);white-space:nowrap">${fmtDate(r.date)}</td>
+            <td><button class="btn btn-sm btn-danger" onclick="deleteReview('${r.id}')">Eliminar</button></td>
+          </tr>
+        `).join('')}
+      </table></div>`:`<div class="empty"><div class="emj">💬</div><p>Sin reseñas aún.</p></div>`}
+    </div>
+  `);
+}
+
+function deleteReview(id) {
+  if (!confirm('¿Eliminar esta reseña?')) return;
+  DB.set('reviews', (DB.get('reviews')||[]).filter(r=>r.id!==id));
+  toast('Reseña eliminada');
+  render('admin_reviews');
+}
+
+function renderAdminSettings() {
+  const orders = DB.get('orders')||[];
+  const totalCommission = orders.filter(o=>o.commissionPaid).reduce((s,o)=>s+(o.commission||0),0);
+  const pendingCommission = orders.filter(o=>!o.commissionPaid).reduce((s,o)=>s+(o.commission||0),0);
+  return adminShell('Configuración', `
+    <div style="max-width:600px">
+      <div class="card mb-2" style="background:linear-gradient(135deg,#1A1814,#2D2A26);border:none">
+        <div style="font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:rgba(255,255,255,0.5);margin-bottom:0.75rem">💳 Cuenta MIDINERO — Plataforma Barrio</div>
+        <div style="font-size:1.1rem;letter-spacing:0.2em;color:#fff;margin-bottom:0.5rem;font-family:monospace">5366 7000 1577 2819</div>
+        <div style="display:flex;justify-content:space-between;font-size:0.78rem;color:rgba(255,255,255,0.6);margin-bottom:1rem"><span>ARIEL WOLFSON</span><span>Vence 05/31</span></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem">
+          <div style="background:rgba(255,255,255,0.08);border-radius:8px;padding:0.75rem;text-align:center">
+            <div style="font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:700;color:#A8D878">${fmtMoney(totalCommission)}</div>
+            <div style="font-size:0.72rem;color:rgba(255,255,255,0.5);margin-top:0.2rem">Comisiones acreditadas</div>
+          </div>
+          <div style="background:rgba(255,255,255,0.08);border-radius:8px;padding:0.75rem;text-align:center">
+            <div style="font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:700;color:#E8C87A">${fmtMoney(pendingCommission)}</div>
+            <div style="font-size:0.72rem;color:rgba(255,255,255,0.5);margin-top:0.2rem">Comisiones pendientes</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mb-2">
+        <div class="section-title">Zonas activas</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.75rem;margin-bottom:1rem">
+          ${Object.entries(BARRIOS).map(([name,info])=>`
+            <div style="border:2px solid ${info.color};border-radius:var(--radius-sm);padding:0.75rem;text-align:center">
+              <div style="font-size:1.5rem">${info.icon}</div>
+              <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:0.85rem">${name}</div>
+              <div style="font-size:0.72rem;color:var(--text2)">${info.categories.slice(0,3).join(', ')}...</div>
+              <span class="badge badge-green" style="margin-top:0.4rem">Activo</span>
+            </div>
+          `).join('')}
+        </div>
+        <div style="font-size:0.82rem;color:var(--text3)">Los barrios activos son Punta Carretas, Pocitos y Carrasco. Cada uno tiene tipos de locales específicos según la zona.</div>
+      </div>
+
+      <div class="card mb-2">
+        <div class="section-title">Comisión global</div>
+        <div class="section-sub">Porcentaje que cobra la plataforma sobre cada pedido</div>
+        <div class="field"><label>% de comisión</label><input type="number" id="comm-pct" value="15" min="1" max="50"></div>
+        <button class="btn btn-primary" onclick="toast('Comisión actualizada al '+document.getElementById('comm-pct').value+'% ✓')">Guardar</button>
+      </div>
+
+      <div class="card mb-2">
+        <div class="section-title">Exportar datos</div>
+        <div style="display:flex;gap:0.75rem;flex-wrap:wrap">
+          <button class="btn btn-secondary" style="width:auto" onclick="exportData('orders')">Exportar pedidos (.json)</button>
+          <button class="btn btn-secondary" style="width:auto" onclick="exportData('users')">Exportar usuarios (.json)</button>
+          <button class="btn btn-secondary" style="width:auto" onclick="exportData('businesses')">Exportar negocios (.json)</button>
+        </div>
+      </div>
+    </div>
+  `);
+}
+
+function renderAdminCommissions() {
+  const orders = DB.get('orders') || [];
+  const delivered = orders.filter(o => o.status === 'delivered');
+  const totalAccum = delivered.reduce((s,o) => s + (o.commission||0), 0);
+  const transfers = DB.get('commission_transfers') || [];
+  const totalTransferred = transfers.reduce((s,t) => s + t.amount, 0);
+  const available = totalAccum - totalTransferred;
+  const adminCard = DB.get('admin_payout_card') || null;
+
+  // Group commissions by month
+  const byMonth = {};
+  delivered.forEach(o => {
+    const key = new Date(o.createdAt).toLocaleDateString('es-UY',{month:'long',year:'numeric'});
+    if (!byMonth[key]) byMonth[key] = { count:0, total:0 };
+    byMonth[key].count++;
+    byMonth[key].total += (o.commission||0);
+  });
+
+  return adminShell('💰 Comisiones', `
+    <!-- BALANCE CARDS -->
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;margin-bottom:1.5rem">
+      <div class="card" style="background:linear-gradient(135deg,#2D5016,#3a6b1f);border:none;color:#fff;text-align:center;padding:1.5rem">
+        <div style="font-size:0.75rem;text-transform:uppercase;letter-spacing:0.08em;opacity:0.7;margin-bottom:0.5rem">Total acumulado</div>
+        <div style="font-family:'Syne',sans-serif;font-size:2rem;font-weight:800">${fmtMoney(totalAccum)}</div>
+        <div style="font-size:0.78rem;opacity:0.6;margin-top:0.3rem">${delivered.length} pedidos entregados</div>
+      </div>
+      <div class="card" style="background:linear-gradient(135deg,#4A3B8C,#6a57c7);border:none;color:#fff;text-align:center;padding:1.5rem">
+        <div style="font-size:0.75rem;text-transform:uppercase;letter-spacing:0.08em;opacity:0.7;margin-bottom:0.5rem">Transferido</div>
+        <div style="font-family:'Syne',sans-serif;font-size:2rem;font-weight:800">${fmtMoney(totalTransferred)}</div>
+        <div style="font-size:0.78rem;opacity:0.6;margin-top:0.3rem">${transfers.length} transferencia${transfers.length!==1?'s':''}</div>
+      </div>
+      <div class="card" style="background:linear-gradient(135deg,#B8860B,#d4a017);border:none;color:#fff;text-align:center;padding:1.5rem">
+        <div style="font-size:0.75rem;text-transform:uppercase;letter-spacing:0.08em;opacity:0.7;margin-bottom:0.5rem">Disponible para transferir</div>
+        <div style="font-family:'Syne',sans-serif;font-size:2rem;font-weight:800">${fmtMoney(available)}</div>
+        <div style="font-size:0.78rem;opacity:0.6;margin-top:0.3rem">${available > 0 ? 'Listo para retirar' : 'Sin saldo pendiente'}</div>
+      </div>
+    </div>
+
+    <!-- TRANSFER SECTION -->
+    <div class="card mb-2">
+      <div class="section-title">💸 Transferirme comisiones</div>
+      <div class="section-sub">Retirá el saldo acumulado a tu tarjeta personal</div>
+
+      ${adminCard ? `
+        <div style="background:linear-gradient(135deg,#1A1814,#2D2A26);border-radius:var(--radius);padding:1.25rem;margin-bottom:1rem;color:#fff">
+          <div style="font-size:0.68rem;text-transform:uppercase;letter-spacing:0.12em;color:rgba(255,255,255,0.45);margin-bottom:0.5rem">Tarjeta de destino</div>
+          <div style="display:flex;align-items:center;gap:0.75rem">
+            <div style="font-size:1.5rem">💳</div>
+            <div>
+              <div style="font-family:monospace;font-size:1.1rem;letter-spacing:0.15em">**** **** **** ${adminCard.number.slice(-4)}</div>
+              <div style="font-size:0.78rem;color:rgba(255,255,255,0.55);margin-top:0.15rem">${adminCard.name} · Vence ${adminCard.exp} · ${getCardBrand(adminCard.number)}</div>
+            </div>
+            <button onclick="showSetAdminCard()" style="margin-left:auto;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);color:rgba(255,255,255,0.7);border-radius:var(--radius-sm);padding:0.3rem 0.75rem;cursor:pointer;font-family:inherit;font-size:0.78rem">Cambiar</button>
+          </div>
+        </div>
+        <div class="field-row" style="margin-bottom:1rem">
+          <div class="field">
+            <label>Monto a transferir ($)</label>
+            <input type="number" id="transfer-amount" placeholder="${Math.floor(available)}" max="${available}" min="1" step="1">
+          </div>
+          <div class="field">
+            <label>Descripción (opcional)</label>
+            <input id="transfer-desc" placeholder="Retiro quincenal">
+          </div>
+        </div>
+        <div style="background:var(--bg);border-radius:var(--radius-sm);padding:0.75rem;margin-bottom:1rem;font-size:0.82rem;color:var(--text2)">
+          💡 Saldo disponible: <strong style="color:var(--accent)">${fmtMoney(available)}</strong>
+          ${available <= 0 ? '<span style="color:var(--danger)"> — No tenés saldo para transferir</span>' : ''}
+        </div>
+        <button class="btn btn-primary" onclick="doTransfer()" ${available <= 0 ? 'disabled' : ''} style="width:auto;padding-left:2rem;padding-right:2rem">
+          Transferir →
+        </button>
+      ` : `
+        <div class="note" style="background:var(--danger-light);border-color:#f5c6c2;color:var(--danger);margin-bottom:1rem">
+          ⚠️ No tenés una tarjeta de destino configurada. Agregá una para poder transferirte comisiones.
+        </div>
+        <button class="btn btn-primary" onclick="showSetAdminCard()" style="width:auto">+ Agregar tarjeta de destino</button>
+      `}
+    </div>
+
+    <!-- COMMISSIONS BY MONTH -->
+    <div class="card mb-2">
+      <div class="section-title">📅 Comisiones por mes</div>
+      ${Object.keys(byMonth).length ? `<div class="table-wrap"><table>
+        <tr><th>Mes</th><th>Pedidos</th><th>Comisión generada</th></tr>
+        ${Object.entries(byMonth).reverse().map(([mes,d])=>`
+          <tr>
+            <td style="font-weight:500;text-transform:capitalize">${mes}</td>
+            <td style="color:var(--text2)">${d.count}</td>
+            <td style="font-family:'Syne',sans-serif;font-weight:700;color:var(--accent)">${fmtMoney(d.total)}</td>
+          </tr>
+        `).join('')}
+      </table></div>` : `<div class="empty" style="padding:1.5rem 0"><div class="emj">📊</div><p>Aún no hay comisiones generadas.</p></div>`}
+    </div>
+
+    <!-- TRANSFER HISTORY -->
+    <div class="card">
+      <div class="section-title">🧾 Historial de transferencias</div>
+      ${transfers.length ? `<div class="table-wrap"><table>
+        <tr><th>Fecha</th><th>Monto</th><th>Destino</th><th>Descripción</th><th>Estado</th></tr>
+        ${[...transfers].reverse().map(t=>`
+          <tr>
+            <td style="color:var(--text2);white-space:nowrap">${fmtDate(t.createdAt)}</td>
+            <td style="font-family:'Syne',sans-serif;font-weight:700;color:var(--accent)">${fmtMoney(t.amount)}</td>
+            <td style="font-size:0.82rem;color:var(--text2)">**** ${t.cardLast4} (${t.cardBrand})</td>
+            <td style="color:var(--text2);font-size:0.82rem">${t.desc||'—'}</td>
+            <td><span class="badge badge-green">✓ Acreditado</span></td>
+          </tr>
+        `).join('')}
+      </table></div>` : `<div class="empty" style="padding:1.5rem 0"><div class="emj">💸</div><p>Todavía no realizaste ninguna transferencia.</p></div>`}
+    </div>
+  `);
+}
+
+function showSetAdminCard() {
+  const existing = document.getElementById('admin-card-modal');
+  if (existing) existing.remove();
+  const current = DB.get('admin_payout_card');
+  const m = document.createElement('div');
+  m.className = 'modal-bg'; m.id = 'admin-card-modal';
+  m.innerHTML = `<div class="modal" style="max-width:440px">
+    <button class="modal-close" onclick="document.getElementById('admin-card-modal').remove()">✕</button>
+    <div class="modal-title">💳 Mi tarjeta de destino</div>
+    <div class="note" style="background:var(--accent-light);border-color:#b2d989;color:var(--accent)">Las transferencias de comisiones llegarán a esta tarjeta.</div>
+    <div class="error-banner" id="admin-card-err"></div>
+    <div class="field"><label>Número de tarjeta</label><input id="ac-num" placeholder="1234 5678 9012 3456" maxlength="19" oninput="fmtCardInput(this)" value="${current?current.number.replace(/(\d{4})/g,'$1 ').trim():''}"></div>
+    <div class="field"><label>Nombre del titular</label><input id="ac-name" placeholder="ARIEL WOLFSON" style="text-transform:uppercase" value="${current?.name||''}"></div>
+    <div class="card-input-row">
+      <div class="field"><label>Vencimiento</label><input id="ac-exp" placeholder="MM/YY" maxlength="5" oninput="fmtExpInput(this)" value="${current?.exp||''}"></div>
+      <div class="field"><label>CVV</label><input id="ac-cvv" placeholder="123" maxlength="4" type="password" value="${current?.cvv||''}"></div>
+      <div></div>
+    </div>
+    <button class="btn btn-primary" onclick="saveAdminCard()">Guardar tarjeta</button>
+  </div>`;
+  document.body.appendChild(m);
+}
+
+function saveAdminCard() {
+  const num = document.getElementById('ac-num').value.replace(/\s/g,'');
+  const name = document.getElementById('ac-name').value.trim();
+  const exp = document.getElementById('ac-exp').value.trim();
+  const cvv = document.getElementById('ac-cvv').value.trim();
+  const errEl = document.getElementById('admin-card-err');
+  const errors = validateCard(num, exp, cvv, name);
+  if (errors.length > 0) { errEl.textContent='❌ '+errors.join(' · '); errEl.style.display='block'; return; }
+  if (!hasFunds(num)) { errEl.textContent='❌ La tarjeta no tiene saldo para verificación'; errEl.style.display='block'; return; }
+  DB.set('admin_payout_card', { number:num, name, exp, cvv });
+  document.getElementById('admin-card-modal').remove();
+  toast('Tarjeta guardada ✓');
+  render('admin_commissions');
+}
+
+function doTransfer() {
+  const amountRaw = document.getElementById('transfer-amount').value;
+  const desc = document.getElementById('transfer-desc').value.trim();
+  const amount = parseFloat(amountRaw);
+  const orders = DB.get('orders') || [];
+  const transfers = DB.get('commission_transfers') || [];
+  const totalAccum = orders.filter(o=>o.status==='delivered').reduce((s,o)=>s+(o.commission||0),0);
+  const totalTransferred = transfers.reduce((s,t)=>s+t.amount,0);
+  const available = totalAccum - totalTransferred;
+
+  if (!amount || isNaN(amount) || amount <= 0) { toast('Ingresá un monto válido'); return; }
+  if (amount > available) { toast(`El monto supera el saldo disponible (${fmtMoney(available)})`); return; }
+
+  const adminCard = DB.get('admin_payout_card');
+  if (!adminCard) { toast('Configurá tu tarjeta de destino primero'); return; }
+
+  // Show processing modal
+  const m = document.createElement('div');
+  m.className = 'modal-bg'; m.id = 'transfer-proc-modal';
+  m.innerHTML = `<div class="modal" style="max-width:380px;text-align:center">
+    <div class="processing-overlay">
+      <div class="processing-spinner"></div>
+      <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:1.1rem" id="trans-proc-msg">Procesando transferencia...</div>
+      <div style="font-size:0.85rem;color:var(--text2);margin-top:0.5rem" id="trans-proc-sub">Conectando con tu banco</div>
+    </div>
+  </div>`;
+  document.body.appendChild(m);
+
+  const steps = [
+    ['Autenticando cuenta Barrio...', 'Verificando credenciales'],
+    ['Iniciando transferencia...', `Enviando ${fmtMoney(amount)} a **** ${adminCard.number.slice(-4)}`],
+    ['Confirmando acreditación...', 'Validando con el banco receptor'],
+  ];
+  let i = 0;
+  const iv = setInterval(() => {
+    if (i < steps.length) {
+      document.getElementById('trans-proc-msg').textContent = steps[i][0];
+      document.getElementById('trans-proc-sub').textContent = steps[i][1];
+      i++;
+    } else {
+      clearInterval(iv);
+      // Save transfer
+      transfers.push({
+        id: 'tr'+Date.now(),
+        amount,
+        desc,
+        cardLast4: adminCard.number.slice(-4),
+        cardBrand: getCardBrand(adminCard.number),
+        createdAt: new Date().toISOString()
+      });
+      DB.set('commission_transfers', transfers);
+      m.remove();
+      // Show success
+      const s = document.createElement('div');
+      s.className = 'modal-bg';
+      s.innerHTML = `<div class="modal" style="max-width:380px;text-align:center">
+        <div style="font-size:3rem;margin-bottom:1rem">🎉</div>
+        <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.4rem;margin-bottom:0.5rem">¡Transferencia exitosa!</div>
+        <div style="font-size:0.9rem;color:var(--text2);margin-bottom:1.5rem">${fmtMoney(amount)} acreditados en tu tarjeta **** ${adminCard.number.slice(-4)}</div>
+        <button class="btn btn-primary" onclick="this.closest('.modal-bg').remove();render('admin_commissions')">Ver historial →</button>
+      </div>`;
+      document.body.appendChild(s);
+    }
+  }, 1000);
+}
+
+function exportData(key) {
+  const data = DB.get(key)||[];
+  const blob = new Blob([JSON.stringify(data,null,2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `barrio_${key}_${new Date().toISOString().split('T')[0]}.json`;
+  a.click();
+  toast(`${key} exportado ✓`);
+}
+
+/* ══════════════════════════════════════════
+   SHELL LAYOUTS
+══════════════════════════════════════════ */
+function shell(title, content, activePage) {
+  const u = currentUser;
+  const role = u?.role;
+  let nav = '', mobileNav = '';
+
+  if (role === 'buyer') {
+    nav = `<div class="sidebar-logo">barrio<span>.</span></div>
+      <button class="nav-item ${activePage==='home'?'active':''}" onclick="render('home')"><span class="ni">🏠</span> Inicio</button>
+      <button class="nav-item ${activePage==='orders'?'active':''}" onclick="render('orders')"><span class="ni">📦</span> Mis pedidos</button>
+      <button class="nav-item ${activePage==='profile'?'active':''}" onclick="render('profile')"><span class="ni">👤</span> Mi perfil</button>
+      <div class="nav-spacer"></div>
+      <button class="nav-item" onclick="logout()"><span class="ni">🚪</span> Salir</button>`;
+    mobileNav = `<button class="mobile-nav-item ${activePage==='home'?'active':''}" onclick="render('home')"><span class="mni">🏠</span>Inicio</button>
+      <button class="mobile-nav-item ${activePage==='orders'?'active':''}" onclick="render('orders')"><span class="mni">📦</span>Pedidos</button>
+      <button class="mobile-nav-item ${activePage==='profile'?'active':''}" onclick="render('profile')"><span class="mni">👤</span>Perfil</button>`;
+  } else if (role === 'vendor' || role === 'admin') {
+    const biz = getMyBiz();
+    nav = `<div class="sidebar-logo">barrio<span>.</span></div>
+      <div class="nav-section">Mi negocio</div>
+      <button class="nav-item ${activePage==='vendor_dashboard'?'active':''}" onclick="render('vendor_dashboard')"><span class="ni">📊</span> Dashboard</button>
+      <button class="nav-item ${activePage==='vendor_products'?'active':''}" onclick="render('vendor_products')"><span class="ni">🧾</span> Productos</button>
+      <button class="nav-item ${activePage==='vendor_orders'?'active':''}" onclick="render('vendor_orders')"><span class="ni">📦</span> Pedidos</button>
+      <button class="nav-item ${activePage==='vendor_reviews'?'active':''}" onclick="render('vendor_reviews')"><span class="ni">⭐</span> Reseñas</button>
+      <button class="nav-item ${activePage==='vendor_team'?'active':''}" onclick="render('vendor_team')"><span class="ni">👥</span> Equipo</button>
+      ${role==='admin'?`<div class="nav-section">Admin</div>
+      <button class="nav-item ${currentPage==='admin'?'active':''}" onclick="render('admin')"><span class="ni">🛡️</span> Admin panel</button>`:''}
+      <div class="nav-spacer"></div>
+      <button class="nav-item ${activePage==='profile'?'active':''}" onclick="render('profile')"><span class="ni">👤</span> Mi perfil</button>
+      <button class="nav-item" onclick="logout()"><span class="ni">🚪</span> Salir</button>`;
+    mobileNav = `<button class="mobile-nav-item ${activePage==='vendor_dashboard'?'active':''}" onclick="render('vendor_dashboard')"><span class="mni">📊</span>Dashboard</button>
+      <button class="mobile-nav-item ${activePage==='vendor_products'?'active':''}" onclick="render('vendor_products')"><span class="mni">🧾</span>Productos</button>
+      <button class="mobile-nav-item ${activePage==='vendor_orders'?'active':''}" onclick="render('vendor_orders')"><span class="mni">📦</span>Pedidos</button>
+      <button class="mobile-nav-item ${activePage==='vendor_team'?'active':''}" onclick="render('vendor_team')"><span class="mni">👥</span>Equipo</button>`;
+  } else if (role === 'delivery') {
+    nav = `<div class="sidebar-logo">barrio<span>.</span></div>
+      <div class="nav-section">Delivery</div>
+      <button class="nav-item ${activePage==='delivery_orders'?'active':''}" onclick="render('delivery_orders')"><span class="ni">🛵</span> Mis entregas</button>
+      <button class="nav-item ${activePage==='delivery_active'?'active':''}" onclick="render('delivery_active')"><span class="ni">📍</span> Entrega activa</button>
+      <div class="nav-spacer"></div>
+      <button class="nav-item ${activePage==='profile'?'active':''}" onclick="render('profile')"><span class="ni">👤</span> Mi perfil</button>
+      <button class="nav-item" onclick="logout()"><span class="ni">🚪</span> Salir</button>`;
+    mobileNav = `<button class="mobile-nav-item ${activePage==='delivery_orders'?'active':''}" onclick="render('delivery_orders')"><span class="mni">🛵</span>Entregas</button>
+      <button class="mobile-nav-item ${activePage==='delivery_active'?'active':''}" onclick="render('delivery_active')"><span class="mni">📍</span>Activa</button>
+      <button class="mobile-nav-item ${activePage==='profile'?'active':''}" onclick="render('profile')"><span class="mni">👤</span>Perfil</button>`;
+  }
+
+  return `<div class="page active">
+    <div class="shell">
+      <div class="sidebar">${nav}</div>
+      <div class="main">
+        <div class="topbar">
+          <div class="topbar-title">${title}</div>
+          ${u?`
+            <div style="position:relative;cursor:pointer" onclick="render('notifs')" title="Notificaciones">
+              <span style="font-size:1.2rem">🔔</span>
+              <div id="notif-badge" style="position:absolute;top:-4px;right:-4px;background:var(--danger);color:#fff;border-radius:999px;width:16px;height:16px;font-size:0.6rem;font-weight:700;display:none;align-items:center;justify-content:center"></div>
+            </div>
+            <div class="avatar" onclick="render('profile')" title="${u.email}">${initials(u.name)}</div>
+          `:''}</div>
+        <div class="content">${content}</div>
+      </div>
+    </div>
+    <div class="mobile-nav">${mobileNav}</div>
+  </div>`;
+}
+
+function adminShell(title, content) {
+  return `<div class="page active">
+    <div class="shell">
+      <div class="sidebar">
+        <div class="sidebar-logo" style="color:var(--purple)">barrio<span style="color:var(--accent2)">.</span><span style="font-size:0.7rem;color:var(--text2);font-family:'DM Sans',sans-serif;font-weight:400;margin-left:0.4rem">admin</span></div>
+        <div class="nav-section">Panel</div>
+        <button class="nav-item ${currentPage==='admin'?'active':''}" onclick="render('admin')"><span class="ni">📊</span> Dashboard</button>
+        <button class="nav-item ${currentPage==='admin_users'?'active':''}" onclick="render('admin_users')"><span class="ni">👥</span> Usuarios</button>
+        <button class="nav-item ${currentPage==='admin_businesses'?'active':''}" onclick="render('admin_businesses')"><span class="ni">🏪</span> Negocios</button>
+        <button class="nav-item ${currentPage==='admin_orders'?'active':''}" onclick="render('admin_orders')"><span class="ni">📦</span> Pedidos</button>
+        <button class="nav-item ${currentPage==='admin_reviews'?'active':''}" onclick="render('admin_reviews')"><span class="ni">⭐</span> Reseñas</button>
+        <button class="nav-item ${currentPage==='admin_commissions'?'active':''}" onclick="render('admin_commissions')" style="color:var(--gold);font-weight:600"><span class="ni">💰</span> Comisiones</button>
+        <div class="nav-section">Config</div>
+        <button class="nav-item ${currentPage==='admin_settings'?'active':''}" onclick="render('admin_settings')"><span class="ni">⚙️</span> Configuración</button>
+        <div class="nav-spacer"></div>
+        <button class="nav-item" onclick="logout()"><span class="ni">🚪</span> Salir</button>
+      </div>
+      <div class="main">
+        <div class="topbar" style="background:var(--purple)">
+          <div class="topbar-title" style="color:#fff">${title}</div>
+          <span class="badge" style="background:rgba(255,255,255,0.15);color:#fff">${currentUser?.email}</span>
+        </div>
+        <div class="content">${content}</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function attachHandlers(page, opts) {}
+
+/* ══════════════════════════════════════════
+   BOOT
+══════════════════════════════════════════ */
+// Mostrar pantalla de carga mientras sincroniza
+document.getElementById('app').innerHTML = `
+  <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#F5F2EC;flex-direction:column;gap:1rem">
+    <div style="font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;color:#2D5016">barrio<span style="color:#C4531A">.</span></div>
+    <div style="width:36px;height:36px;border:3px solid #E0DDD6;border-top-color:#2D5016;border-radius:50%;animation:spin 0.8s linear infinite"></div>
+    <div style="font-size:0.85rem;color:#6B6860">Conectando...</div>
+  </div>`;
+
+initDB().then(() => {
+  currentUser = getUser();
+  // Si hay sesión guardada, sincronizar usuario actualizado desde Firestore
+  if (currentUser) {
+    const freshUsers = DB.get('users') || [];
+    const freshUser = freshUsers.find(u => u.id === currentUser.id);
+    if (freshUser) { setUser(freshUser); currentUser = freshUser; }
+    routeByRole(currentUser);
+  } else {
+    render('login');
+  }
+}).catch(() => {
+  // Si falla la conexión, arrancar igual con datos locales
+  currentUser = getUser();
+  if (currentUser) { routeByRole(currentUser); }
+  else { render('login'); }
+});
+</script>
+</body>
+</html>
